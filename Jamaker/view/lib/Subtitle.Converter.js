@@ -1,5 +1,5 @@
-﻿import "./SubtitleObject.js?261120";
-import "./polygon-clipping.umd.min.js?261120";
+﻿import "./SubtitleObject.js?261210";
+import "./polygon-clipping.umd.min.js?261210";
 
 window.Combine = {
 	css: 'font-family: 맑은 고딕;'
@@ -823,7 +823,7 @@ window.evalNumber = (v) => {
 						lowerText.forEach((t, j) => {
 							if (group.maxLines[1][j]) {
 								if (t.search(/<ruby>/gi) < 0) {
-									lowerText[j] = "<RUBY>" + t + "<RT>　</RT></RUBY>";
+									lowerText[j] = `<RUBY>${ t }<RT>　</RT></RUBY>`;
 								}
 							}
 						});
@@ -1967,7 +1967,7 @@ SmiFile.holdsToAss = function(holds, appendParts=[], appendStyles=[], appendEven
 				replacers.push({ from: "[TEXT]", to: htmlToText(smiText.replaceAll(/<br>/gi, "\\N"), true) });
 				
 				Subtitle._tmp.innerHTML = smiText;
-				[...Subtitle._tmp.querySelectorAll("font[text]")].forEach((font) => {
+				Subtitle._tmp.querySelectorAll("font[text]").forEach((font) => {
 					let replaceText = font.getAttribute("ass"); // 내용물 없이 ass 속성을 변수처럼 활용하는 경우
 					if (!replaceText) {
 						replaceText = htmlToText(font.innerHTML.replaceAll(/<br>/gi, "\\N"), true);
@@ -2640,7 +2640,6 @@ SmiFile.holdsToAss = function(holds, appendParts=[], appendStyles=[], appendEven
 				} else {
 					item.End = AssEvent.toAssTime(item.end, false);
 				}
-//				if (item.start == 0) item.start = 1;
 			}
 		} else {
 			// 프레임 값 없으면 fps 기반으로 계산
@@ -3164,9 +3163,7 @@ SmiFile.holdsToAss = function(holds, appendParts=[], appendStyles=[], appendEven
 						const frameCount = endIndex - startIndex;
 						
 						// 움직임 부드럽게 보정
-						// TODO: x, y 따로 계산할까...?
 						if (!shifts.forced) {
-							//*
 							let moveGroupBegin = 0;
 							let wasMove0 = false;
 							let move0s = 0;
@@ -3246,89 +3243,6 @@ SmiFile.holdsToAss = function(holds, appendParts=[], appendStyles=[], appendEven
 								const list = gaussianSmoothPath(shifts.list.slice(begin), withReverse ? 1 : 6);
 								shifts.list = prev.concat(list);
 							}
-							/*/
-							["x","y"].forEach((a) => {
-								let moveGroupBegin = 0;
-								let wasMove0 = false;
-								let move0s = 0;
-								let moved = false;
-								let lastMove = 0;
-								let withReverse = false;
-								let lastShift = shifts.list[0];
-								for (let si = 1; si < frameCount; si++) {
-									const shift = shifts.list[si < shifts.list.length ? si : shifts.list.length - 1];
-									const move = {
-											x: shift.x - lastShift.x
-										,	y: shift.y - lastShift.y
-									}
-									if (Math.abs(move.x) + Math.abs(move.y) > 3) { // 좌표 이동량이 3을 넘으면 그룹 끊기
-										// 끊으면서 이전 그룹 처리
-										if (moved && si - moveGroupBegin > 3) {
-											let begin = moveGroupBegin;
-											if (begin > 0) {
-												const first  = shifts.list[begin];
-												const second = shifts.list[begin + 1];
-												if (first[a] == second[a]) {
-													// 첫 항목이 단독 좌표가 아니면 보정치 계산 범위 확장
-													begin--;
-												}
-											}
-											let end = si;
-											{
-												const last   = shifts.list[end - 1];
-												const second = shifts.list[end - 2];
-												if (last[a] == second[a]) {
-													// 마지막 항목이 단독 좌표가 아니면 보정치 계산 범위 확장
-													end++;
-												}
-											}
-											const prev = shifts.list.slice(0, begin);
-											const list = gaussianSmooth(shifts.list.slice(begin, end), a, withReverse ? 1 : 6);
-											const next = shifts.list.slice(end);
-											shifts.list = prev.concat(list).concat(next);
-										}
-										moveGroupBegin = si;
-										wasMove0 = false;
-										move0s = 0;
-										moved = false;
-										withReverse = false;
-									} else {
-										if (move[a]) {
-											// 그룹 내에서 움직임이 있어야 실제로 처리
-											wasMove0 = false;
-											moved = true;
-											if (!withReverse) {
-												// 이동 방향 역전이 있으면 의도된 떨림으로 간주해 보정치 줄임
-												if (lastMove[a] * move[a] < 0) {
-													withReverse = true;
-												}
-											}
-										} else if (!wasMove0) {
-											// 2프레임 이상 정지가 2회 이상 있을 때 처리
-											wasMove0 = true;
-											move0s++;
-										}
-										lastMove = move[a];
-									}
-									lastShift = shift;
-								}
-								// 마지막 잔여 그룹 처리
-								if (moved && frameCount - moveGroupBegin > 3) {
-									let begin = moveGroupBegin;
-									if (begin > 0) {
-										const first  = shifts.list[begin];
-										const second = shifts.list[begin + 1];
-										if (first[a] == second[a]) {
-											// 첫 항목이 단독 좌표가 아니면 보정치 계산 범위 확장
-											begin--;
-										}
-									}
-									const prev = shifts.list.slice(0, begin);
-									const list = gaussianSmooth(shifts.list.slice(begin), a, withReverse ? 1 : 6);
-									shifts.list = prev.concat(list);
-								}
-							});
-							//*/
 						}
 						
 						let p = pos ?? dpos;
@@ -4384,31 +4298,6 @@ function gaussianSmoothPath(shifts, maxRadius=6) {
 		return smooth;
 	});
 }
-function gaussianSmooth(shifts, key, maxRadius=6) {
-	if (shifts.length <= 2) return shifts;
-	
-	return shifts.map((shift, i) => {
-		if (i == 0 || i == shifts.length - 1) {
-			return shift;
-		}
-		
-		const radius = Math.min(maxRadius, Math.min(i, shifts.length - 1 - i));
-		const sigma = Math.max(0.5, radius / 3);
-		
-		let smooth = 0;
-		let totalWeight = 0;
-		
-		for (let k = -radius; k <= radius; k++) {
-			const j = Math.min(Math.max(i + k, 0), shifts.length - 1);
-			const weight = Math.exp(-(k * k) / (2 * sigma * sigma));
-			
-			smooth += shifts[j][key] * weight;
-			totalWeight += weight;
-		}
-		shift[key] = Number(Number(smooth / totalWeight).toFixed(1));
-		return shift;
-	});
-}
 
 AssFile.getDefaultPos = function(style, playResX=1920, playResY=1080, an=0) {
 	if (!an) an = style.Alignment;
@@ -4553,8 +4442,8 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 	
 	if (style.Fontname == "Meiryo") {
 		// 예외처리 필요
-		[...div.children].forEach((line) => {
-			[...line.children].forEach((span) => {
+		div.childNodes.forEach((line) => {
+			line.childNodes.forEach((span) => {
 				let html = "";
 				const text = span.innerText;
 				for (let i = 0; i < text.length; i++) {
@@ -4583,7 +4472,7 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 	
 	const ks = [];
 	let height = 0;
-	[...div.children].forEach((line) => {
+	div.childNodes.forEach((line) => {
 		let left = 0;
 		switch (an % 3) {
 			case 2: // 가운데
@@ -4594,7 +4483,7 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 				break;
 		}
 		let last = {time: 0};
-		[...line.children].forEach((span) => {
+		line.childNodes.forEach((span) => {
 			if (!span.innerText) {
 				last.time += Number(span.getAttribute("data-k"))
 				return;

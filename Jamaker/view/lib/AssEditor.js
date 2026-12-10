@@ -1,9 +1,9 @@
-﻿import "./SubtitleObject.js?261120";
+﻿import "./SubtitleObject.js?261210";
 
 {
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./AssEditor.css?261120", import.meta.url).href;
+	link.href = new URL("./AssEditor.css?261210", import.meta.url).href;
 	document.head.append(link);
 }
 
@@ -252,9 +252,9 @@ AssEditor.Item.prototype.getText = function(start="", end="") {
 		const cols = line.split(",");
 		if (cols.length < 3) {
 			// 잘못된 입력
-			lines[i] = "Dialogue: " + [ 0, start, end, "Default", "", 0, 0, 0, "", line ].join(",");
+			lines[i] = "Dialogue: " + [      0 , start, end, "Default", "", 0, 0, 0, "", line ].join(",");
 		} else {
-			lines[i] = "Dialogue: " + [ cols[0], start, end, cols[1], "", 0, 0, 0, "", cols.slice(2).join(",") ].join(",");
+			lines[i] = "Dialogue: " + [ cols[0], start, end,  cols[1] , "", 0, 0, 0, "", cols.slice(2).join(",") ].join(",");
 		}
 	}
 	const text = lines.join("\n");

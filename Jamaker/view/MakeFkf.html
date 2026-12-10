@@ -4,8 +4,8 @@
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 	<title>Make FKF</title>
-	<script src="lib/webview.js?261120"></script>
-	<script src="lib/ListView.js?261120"></script>
+	<script src="lib/webview.js?261210"></script>
+	<script src="lib/ListView.js?261210"></script>
 	<script>
 function setTextareaHeight(obj) {
 	const lineCount = obj.val().split("\n").length;
@@ -79,7 +79,7 @@ ready(() => {
 			alert("작업할 파일이 없습니다.");
 			return;
 		}
-		[...listFiles.area.querySelectorAll(".progress-bar")].forEach((el) => {
+		listFiles.area.querySelectorAll(".progress-bar").forEach((el) => {
 			el.style.width = 0;
 		});
 		listFiles.area.scrollLeft = 0;

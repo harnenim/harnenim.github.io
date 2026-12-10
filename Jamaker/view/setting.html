@@ -3,23 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>설정</title>
-<script src="lib/popup.js?261120"></script>
-<script src="lib/SmiEditor.js?261120" type="module"></script>
-<script src="lib/highlight/cm/javascript.js?261120" type="module"></script>
+<script src="lib/popup.js?261210"></script>
+<script src="lib/SmiEditor.js?261210" type="module"></script>
+<script src="lib/highlight/cm/javascript.js?261210" type="module"></script>
 <script>
 windowName = "setting";
-
-let styleColorAppendPreset = "";
-_setColor = setColor;
-setColor = function(color) {
-	_setColor(color);
-	
-	let preset = styleColorAppendPreset;
-	for (let name in color) {
-		preset = preset.replaceAll("["+name+"]", color[name]);
-	}
-	document.getElementById("styleColorAppend").innerHTML = preset;
-}
 
 ready(() => {
 	if (opener) {
@@ -37,7 +25,6 @@ function init() {
 	const setting = JSON.parse(JSON.stringify(opener.setting));
 	const oSmiEditor = opener.SmiEditor;
 	
-	styleColorAppendPreset = document.getElementById("styleColorAppend").innerHTML;
 	setColor(setting.color);
 	SmiEditor.scrollShow = setting.scrollShow;
 	SmiEditor.cssActiveLine = setting.highlight?.activeline;
@@ -174,7 +161,7 @@ function init() {
 				el.checked = eval(`setting['${ name.replaceAll("_", "']['") }']`);
 			}
 		});
-		[...form.querySelectorAll("select")].forEach((el) => {
+		form.querySelectorAll("select").forEach((el) => {
 			const name = el.name;
 			if (!name) return;
 			
@@ -398,8 +385,8 @@ function init() {
 			}
 			
 			// hljs 클래스로 변환
-			[...prs.querySelectorAll('span[class^="cm-"]')].forEach((span) => {
-				[...span.classList].forEach((cls) => {
+			prs.querySelectorAll('span[class^="cm-"]').forEach((span) => {
+				span.classList.forEach((cls) => {
 					if (cls.startsWith("cm-")) {
 						if (cls == "cm-invalidchar") {
 							// Zero-Width-Space 별도 표현
@@ -1082,7 +1069,8 @@ function init() {
 		}
 		selectParser.addEventListener("change", () => {
 			const shs = document.getElementById("style_highlight_setting");
-			const inputs = [].concat(shs.querySelectorAll("input")).concat(shs.querySelectorAll("select[name=highlight_style]"));
+			const inputs = [...shs.querySelectorAll("input")];
+			inputs.push(shs.querySelector("select[name=highlight_style]"));
 			if (selectParser.value) {
 				shs.classList.remove("disabled");
 				inputs.forEach((el) => { el.disabled = false; });
@@ -1528,10 +1516,10 @@ function init() {
 		submitFuncs["menu"] = () => {
 			const menus = [];
 			
-			[...menuList.querySelectorAll("fieldset")].forEach((fieldset) => {
+			menuList.querySelectorAll("fieldset").forEach((fieldset) => {
 				const menu = [fieldset.querySelector("legend > input").value];
 				
-				[...fieldset.querySelectorAll("li")].forEach((li) => {
+				fieldset.querySelectorAll("li").forEach((li) => {
 					const inputs = li.querySelectorAll("input");
 					menu.push(inputs[0].value + "|" + inputs[1].value);
 				});
@@ -1988,35 +1976,33 @@ body:not(.classic-scrollbar) ::-webkit-scrollbar-thumb { border-radius: calc(20p
 .input .scrolling::-webkit-scrollbar-thumb { background-color: #c1c1c1; }
 .input .scrolling::-webkit-scrollbar-corner { background: #dddddd; }
 
-</style>
-<style id="styleColor"></style>
-<style id="styleColorAppend">
+/******* color *******/
 body {
-	background: [selector];
+	background: var(--color-selector);
 }
 #settingArea fieldset {
-	border-color: [tabBorder];
+	border-color: var(--color-tabBorder);
 }
 
 #settingArea,
 #applyArea button {
-	background: [background];
-	color: [text];
+	background: var(--color-background);
+	color: var(--color-text);
 }
 #settingNav > a {
-	background: [tab];
-	color: [text];
+	background: var(--color-tab);
+	color: var(--color-text);
 }
 #settingNav > a.selected {
-	background: [background];
-	border-bottom-color: [background];
+	background: var(--color-background);
+	border-bottom-color: var(--color-background);
 }
 #settingNav > a:hover {
-	background: [background];
+	background: var(--color-background);
 }
 
 #fieldWindow > fieldset:hover {
-	background: [hover]88;
+	background: var(--color-hover-88);
 }
 #tableCommand {
 	color: #000;
@@ -2043,36 +2029,37 @@ body {
 	background: #cfc;
 }
 #areaFunctions li {
-	border-color: [tab];
+	border-color: var(--color-tab);
 }
 #areaFunctions li:hover {
 	/*
 	background: #ffd;
 	*/
-	background: [hover];
+	background: var(--color-hover);
 }
 
 #style_color_preset li {
-	border-color: [tabBorder];
+	border-color: var(--color-tabBorder);
 }
 #style_color_preset li:hover {
-	background: [hover];
+	background: var(--color-hover);
 }
 #areaNewFile .highlight-textarea {
-	border-color: [tabBorder];
+	border-color: var(--color-tabBorder);
 }
 body:not(.hl) .CodeMirror {
-	background: [editor];
-	color: [text];
-	caret-color: [text];
+	background: var(--color-editor);
+	color: var(--color-text);
+	caret-color: var(--color-text);
 }
 body:not(.hl) .CodeMirror .CodeMirror-cursor {
-	border-color: [text];
+	border-color: var(--color-text);
 }
 #preview {
-	border-color: [tabBorder];
+	border-color: var(--color-tabBorder);
 }
 </style>
+<style id="styleColor"></style>
 <style id="styleBeforeLoad"> body { display: none; } </style>
 <script> ready(() => { setTimeout(() => { document.getElementById("styleBeforeLoad").remove(); }, 1); }); </script>
 </head>
@@ -2285,7 +2272,7 @@ body:not(.hl) .CodeMirror .CodeMirror-cursor {
 					<p>설정창 열기</p>
 				</li>
 				<li data-input="openAddon('~~.html')">
-					<h4>openAddon("~~.html?261120")</h4>
+					<h4>openAddon("~~.html?261210")</h4>
 					<p>직접 만든 부가기능 창을 열 수 있습니다.</p>
 				</li>
 			</ul>

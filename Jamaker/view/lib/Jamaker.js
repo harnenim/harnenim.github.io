@@ -1,9 +1,9 @@
-﻿import "./MenuStrip.js?261120";
-import "./Subtitle.Converter.js?261120";
-import "./AutoCompleteCodeMirror.js?261120";
-import "./SmiEditor.js?261120";
-import "./AssEditor.js?261120";
-import "./highlight/cm/javascript.js?261120";
+﻿import "./MenuStrip.js?261210";
+import "./Subtitle.Converter.js?261210";
+import "./AutoCompleteCodeMirror.js?261210";
+import "./SmiEditor.js?261210";
+import "./AssEditor.js?261210";
+import "./highlight/cm/javascript.js?261210";
 
 {
 	document.head.querySelectorAll("link").forEach((el) => {
@@ -14,12 +14,9 @@ import "./highlight/cm/javascript.js?261120";
 	
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./Jamaker.css?261120", import.meta.url).href;
+	link.href = new URL("./Jamaker.css?261210", import.meta.url).href;
 	document.head.append(link);
 }
-
-// TODO: time 부분은 SmiEditor 쪽에서 선언하는 게 맞으려나...?
-window.time = 0;
 
 window.menustrip = null;
 
@@ -55,7 +52,7 @@ window.Tab = function(text, path) {
 	this.holdResizer  = this.area.querySelector(".hold-resizer");
 	this.holds = [];
 	this.holdIndex = 0;
-	this.lastHold = 1;
+	this.lastHold = 1; // 홀드 전환 단축키 관련
 	this.path = path;
 	
 	const tab = this;
@@ -65,10 +62,11 @@ window.Tab = function(text, path) {
 			const hold = holds[0];
 			if (hold.ass) {
 				this.assFile = new AssFile(hold.ass);
+				delete hold.ass;
 			}
-			hold.ass = [];
 			
 			if (!Subtitle.video.path) {
+				// 동영상 파일이 열려있지 않을 때만 FS 주석의 프레임 싱크 값 가져옴 
 				if (hold.fs) {
 					Subtitle.video.fs = hold.fs;
 					if (hold.kfs) {
@@ -79,9 +77,6 @@ window.Tab = function(text, path) {
 			}
 			delete hold.fs;
 			delete hold.kfs;
-		}
-		for (let i = 1; i < holds.length; i++) {
-			holds[i].ass = [];
 		}
 		const assHold = tab.assHold = new SmiEditor();
 		{
@@ -113,7 +108,7 @@ window.Tab = function(text, path) {
 				} else {
 					assHold.selector.classList.add   ("not-saved");
 				}
-				tabs[1].innerText = "Events" + ((this.syncs.length > 0) ? `(${this.syncs.length})` : "");
+				tabs[1].innerText = ((this.syncs.length > 0) ? `Events(${this.syncs.length})` : "Events");
 				tab.onChangeSaved();
 			};
 			const resEditor = assHold.area.querySelector(".tab-ass-resolution");
@@ -179,12 +174,13 @@ window.Tab = function(text, path) {
 				modal.showModal();
 			});
 			
-			tab.autoTh = tab.area.querySelectorAll(".ass-tab-selector .th")[2];
+			tab.autoTh = tab.area.querySelectorAll(".ass-tab-selector .th")[2]; // 0: 추가 정보 / 1: Events / 2: Automation
 			tab.autoThs = tab.area.querySelector(".automation-selector .ths");
 			tab.aBodies = tab.area.querySelector(".automation-bodies");
 			tab.autoThs.addEventListener("click", (e) => {
 				let th = e.target.closest(".btn-close-tab");
 				if (th) {
+					// 탭 삭제
 					confirm("삭제하시겠습니까?", () => {
 						th = th.parentNode;
 						const aBody = eData(th).body;
@@ -195,11 +191,12 @@ window.Tab = function(text, path) {
 						}
 						th.remove();
 						aBody.remove();
-						tab.autoTh.innerText = `Automation(${this.autoThs.children.length})`;
+						tab.autoTh.innerText = (this.autoThs.children.length ? `Automation(${this.autoThs.children.length})` : "Automation");
 					});
 					e.stopPropagation();
 					return;
 				}
+				// 탭 선택
 				th = e.target.closest(".th");
 				const selected = tab.autoThs.querySelector(".selected");
 				if (selected) {
@@ -256,10 +253,13 @@ window.Tab = function(text, path) {
 				let strFrameSyncs = info.get("FrameSyncs");
 				if (strFrameSyncs) {
 					frameSyncs = strFrameSyncs.split(",");
-					if (isFinite(frameSyncs[0])) {
+					try {
 						for (let i = 0; i < frameSyncs.length; i++) {
 							frameSyncs[i] = Number(frameSyncs[i]);
 						}
+					} catch(e) {
+						// 숫자가 아닌 값이 들어오면 안 됨
+						frameSyncs = [];
 					}
 				}
 			}
@@ -267,7 +267,7 @@ window.Tab = function(text, path) {
 			assHold.assEditor.update();
 			
 		} else {
-			// ASS용 파일 아니어도 값은 채워둠
+			// ASS용 파일 아니어도 기본값은 채워둠
 			tab.area.querySelector("div.tab-ass-appends input.inputPlayResX").value = Subtitle.video.width;
 			tab.area.querySelector("div.tab-ass-appends input.inputPlayResY").value = Subtitle.video.height;
 			tab.area.querySelector(".tab-ass-appends textarea").value = setting.newAssAppends;
@@ -278,7 +278,7 @@ window.Tab = function(text, path) {
 		}
 		
 		holds[0].frameSyncs = frameSyncs;
-		tab.addHold(holds[0], true, true);
+		tab.addHold(holds[0], true, true); // 메인 홀드 활성화 상태로 탭 생성
 		for (let i = 1; i < holds.length; i++) {
 			holds[i].frameSyncs = frameSyncs;
 			tab.addHold(holds[i], false, false);
@@ -312,12 +312,9 @@ window.Tab = function(text, path) {
 						}
 					}
 					if (!exist) {
-						// 없으면 ASS 추가 스크립트에 홀드 스타일 넣기
-						const style = SmiFile.toAssStyle(hold.style);
-						style.Name = hold.name;
-						
+						// 없으면 ASS 추가 스크립트에 삭제한 홀드 스타일 보존
 						const appendFile = new AssFile(tab.area.querySelector(".tab-ass-appends textarea").value);
-						appendFile.getStyles().body.push(style);
+						appendFile.getStyles().body.push(hold.getAssStyle());
 						tab.area.querySelector(".tab-ass-appends textarea").value = appendFile.toText();
 					}
 				}
@@ -371,7 +368,6 @@ window.Tab = function(text, path) {
 		
 		e.stopPropagation();
 		eData(el.parentNode).hold.rename();
-		
 	});
 	
 	eData(tab.holdResizer, { owner: tab });
@@ -394,7 +390,7 @@ Tab.prototype.setAutomations = function(list) {
 		list.forEach((item) => {
 			self.addAutomation(item);
 		});
-		this.autoThs.querySelector(".th").click();
+		this.autoThs.querySelector(".th").click(); // 첫 번째 탭 선택
 	}
 }
 Tab.prototype.addAutomation = function(item) {
@@ -436,8 +432,8 @@ Tab.prototype.addAutomation = function(item) {
 		}
 		
 		// hljs 클래스로 변환
-		[...prs.querySelectorAll('span[class^="cm-"]')].forEach((span) => {
-			[...span.classList].forEach((cls) => {
+		prs.querySelectorAll('span[class^="cm-"]').forEach((span) => {
+			span.classList.forEach((cls) => {
 				if (cls.startsWith("cm-")) {
 					if (cls == "cm-invalidchar") {
 						// Zero-Width-Space 별도 표현
@@ -471,49 +467,49 @@ Tab.prototype.addAutomation = function(item) {
 		cm.setValue(item.script);
 	} else {
 		cm.setValue(
-				"/*\n"
-			+	"적용 대상 스타일 중 \k/\kf가 들어있는 이벤트에 대해 스크립트를 실행합니다.\n"
-			+	"\n"
-			+	"forLine(origin, info) 함수는 해당 이벤트 대해 1회 실행되며\n"
-			+	"origin에는 ASS 이벤트 원본값이 들어옵니다.\n"
-			+	"origin.Start/End가 아닌 origin.start/end로 ms 단위 싱크값을 다룰 수 있습니다.\n"
-			+	"\n"
-			+	"forChar(origin, info, kStart, k, i) 함수는 k/kf로 구분한 각 조각에 대해 실행됩니다.\n"
-			+	"\n"
-			+	"info의 값은 다음과 같습니다.\n"
-			+	"{	x: 문자열의 좌측 좌표\n"
-			+	",	y: 문자열의 상단 좌표\n"
-			+	",	ks: [k/kf로 구분한 조각에 대한 배열]\n"
-			+	"};\n"
-			+	"ks 배열에 들어가는 객체의 값은 다음과 같습니다.\n"
-			+	"{	time: k/kf의 시간값(1/100초 단위)\n"
-			+	",	text: 해당 조각의 문자열\n"
-			+	",	top: 해당 조각의 info.y 기준 상대 좌표\n"
-			+	",	left: 해당 조각의 info.x 기준 상대 좌표\n"
-			+	",	width: 해당 조각의 좌우 폭\n"
-			+	"}\n"
-			+	"kStart는 origin.start에 앞선 시간값을 누적한, 현재 조각의 시간값입니다.\n"
-			+	"i는 현재 조각의 번호이며, k는 info.ks[i]와 같습니다.\n"
-			+	"\n"
-			+	"new AssEvent(start, end, style, text) 형태로 이벤트를 생성할 수 있습니다.\n"
-			+	"\n"
-			+	"이곳에서 생성된 이벤트에는 Effect 값에 jmk가 붙으며, ASS 역반영 시 예외 처리됩니다.\n"
-			+	"*/\n"
-			+	"forLine = function(origin) {\n"
-			+	"	events.push(origin);\n"
-			+	"}\n"
-			+	"forChar = function(origin, info, kStart, k, i) {\n"
-			+	"	events.push(new AssEvent(kStart, origin.end, '스타일'\n"
-			+	"		,	`{\\\\an2\\\\pos(${info.x + k.left + k.width/2},${info.y + style.Fontsize})}`\n"
-			+	"		+	k.text\n"
-			+	"	));\n"
-			+	"}\n"
-			+	"/*\n"
-			+	"항상 같은 결과의 난수가 필요한 경우엔 자체 rand 함수를 쓸 수 있습니다.\n"
-			+	"rand(index) / rand(index, max) / rand(index, min, max) 형태로 쓸 수 있으며\n"
-			+	"min 이상 max 이하의 정수를 반환합니다.\n"
-			+	"기본값은 min=0, max=100입니다.\n"
-			+	"*/"
+			`/*
+			적용 대상 스타일 중 \k/\kf가 들어있는 이벤트에 대해 스크립트를 실행합니다.
+			
+			forLine(origin, info) 함수는 해당 이벤트 대해 1회 실행되며
+			origin에는 ASS 이벤트 원본값이 들어옵니다.
+			origin.Start/End가 아닌 origin.start/end로 ms 단위 싱크값을 다룰 수 있습니다.
+			
+			forChar(origin, info, kStart, k, i) 함수는 k/kf로 구분한 각 조각에 대해 실행됩니다.
+			
+			info의 값은 다음과 같습니다.
+			{	x: 문자열의 좌측 좌표
+			,	y: 문자열의 상단 좌표
+			,	ks: [k/kf로 구분한 조각에 대한 배열]
+			};
+			ks 배열에 들어가는 객체의 값은 다음과 같습니다.
+			{	time: k/kf의 시간값(1/100초 단위)
+			,	text: 해당 조각의 문자열
+			,	top: 해당 조각의 info.y 기준 상대 좌표
+			,	left: 해당 조각의 info.x 기준 상대 좌표
+			,	width: 해당 조각의 좌우 폭
+			}
+			kStart는 origin.start에 앞선 시간값을 누적한, 현재 조각의 시간값입니다.
+			i는 현재 조각의 번호이며, k는 info.ks[i]와 같습니다.
+			
+			new AssEvent(start, end, style, text) 형태로 이벤트를 생성할 수 있습니다.
+			
+			이곳에서 생성된 이벤트에는 Effect 값에 jmk가 붙으며, ASS 역반영 시 예외 처리됩니다.
+			*/
+			forLine = function(origin) {
+				events.push(origin);
+			}
+			forChar = function(origin, info, kStart, k, i) {
+				events.push(new AssEvent(kStart, origin.end, '스타일'
+					,	\`{\\\\an2\\\\pos(\${info.x + k.left + k.width/2},\${info.y + style.Fontsize})}\`
+					+	k.text
+				));
+			}
+			/*
+			항상 같은 결과의 난수가 필요한 경우엔 자체 rand 함수를 쓸 수 있습니다.
+			rand(index) / rand(index, max) / rand(index, min, max) 형태로 쓸 수 있으며
+			min 이상 max 이하의 정수를 반환합니다.
+			기본값은 min=0, max=100입니다.
+			*/`.replaceAll("\n\t\t\t", "\n")
 		);
 	}
 	cm.setCursor(0);
@@ -528,7 +524,7 @@ Tab.prototype.addAutomation = function(item) {
 }
 Tab.prototype.getAutomations = function() {
 	const automations = [];
-	[...this.aBodies.querySelectorAll(".automation-body")].forEach((item) => {
+	this.aBodies.querySelectorAll(".automation-body").forEach((item) => {
 		automations.push({
 				target: item.querySelector("input").value
 			,	script: eData(item).cm.getValue()
@@ -594,7 +590,7 @@ function refreshAutoCompleteForAss() {
 		}
 	}
 	
-	SmiEditor.autoComplete["\\"] = ['\\', [
+	SmiEditor.autoComplete['\\'] = ['\\', [
 			'\\c&HAAAAAA&'
 		,	'\\1a&H3F&'
 		,	'\\bord'
@@ -660,7 +656,6 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 	
 	const style = hold.style = (info.style ? info.style : JSON.parse(JSON.stringify(Subtitle.DefaultStyle)));
 	hold.savedStyle = SmiFile.toSaveStyle(style);
-	hold.savedAss = hold.ass = info.ass;
 	hold.tempSavedText = info.text;
 	hold.updateTimeRange();
 	
@@ -669,6 +664,7 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 		hold.selector.classList.add("main", "selected");
 		const tab = this;
 		hold.afterRender = function() {
+			// 메인 홀드는 렌더링 후 <SAMI> 태그 변환 설정 확인
 			const match = /<sami( [^>]*)*>/gi.exec(hold.getValue());
 			
 			let withSmi = false;
@@ -678,11 +674,12 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 			if (match && match[1]) {
 				const attrs = match[1].split(" ");
 				attrs.forEach((attr) => {
-					if (attr.toUpperCase() == "SRT") {
+					const uAttr = attr.toUpperCase();
+					if (uAttr == "SRT") {
 						withSrt = attr;
-					} else if (attr.toUpperCase() == "SMI" || attr.toUpperCase() == "SAMI") {
+					} else if (uAttr == "SMI" || uAttr == "SAMI") {
 						withSmi = attr;
-					} else if (attr.toUpperCase() == "ASS" || attr.toUpperCase() == "SSA") {
+					} else if (uAttr == "ASS" || uAttr == "SSA") {
 						withAss = attr;
 					}
 				});
@@ -690,13 +687,16 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 			tab.withSmi = withSmi;
 			tab.withSrt = withSrt;
 			if (tab.withAss != withAss) {
+				// ASS 변환 설정 바뀌었을 때 동작
 				if (tab.withAss = withAss) {
+					// ASS 변환 활성화 시
 					tab.area.classList.add("ass");
 					tab.updateHoldSelector();
 					tab.holds.forEach((hold) => {
 						hold.style.withAss = true;
 					});
 				} else {
+					// ASS 변환 비활성화 시
 					tab.area.classList.remove("ass");
 					tab.updateHoldSelector();
 					tab.holds.forEach((hold) => {
@@ -707,6 +707,7 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 		}
 		
 	} else {
+		// 메인 홀드 외엔 삭제/이동 버튼 추가
 		hold.area.style.display = "none";
 		const btnArea = document.createElement("div");
 		btnArea.classList.add("area-btn-hold");
@@ -729,12 +730,8 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 			btnArea.append(btn);
 		}
 		hold.selector.append(btnArea);
-		
-		// 홀드 생성 직후에 숨기면 스크롤바 렌더링이 문제 생김
-		// 최초 로딩 시 메인 홀드만 보이는 상태에서 사용상 문제는 없음
-		//hold.area.style.display = "none";
 	}
-	{
+	{	// 홀드 스타일 에디터
 		{	const btn = document.createElement("button");
 			btn.type = "button";
 			btn.classList.add("btn-hold-style");
@@ -854,7 +851,7 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 						smiArea.querySelector("input[name=Underline]").checked = followStyle.Underline;
 						smiArea.querySelector("input[name=StrikeOut]").checked = followStyle.StrikeOut;
 					}
-					[...hold.area.querySelector("fieldset.hold-style-ass").querySelectorAll("input")].forEach((item) => {
+					hold.area.querySelector("fieldset.hold-style-ass").querySelectorAll("input").forEach((item) => {
 						if (item.name == "output") return;
 						item.disabled = disabled;
 					});
@@ -949,7 +946,7 @@ SmiEditor.prototype.setStyle = function(style) {
 	area.querySelector("input[name=StrikeOut]").checked = style.StrikeOut;
 	
 	area.querySelector("input[name=Fontname]").value = style.Fontname;
-	[...area.querySelectorAll("input[name=output]")].forEach((el) => { if (el.value == style.output) el.click(); });
+	area.querySelectorAll("input[name=output]").forEach((el) => { if (el.value == style.output) el.click(); });
 	area.querySelector("select[name=followStyle]").value = style.follow;
 	area.querySelector("input[name=Fontsize]").value = style.Fontsize;
 	area.querySelector("input[name=Bold]    ").checked = style.Bold;
@@ -971,12 +968,12 @@ SmiEditor.prototype.setStyle = function(style) {
 	area.querySelector("input[name=BorderStyle]").checked = style.BorderStyle;
 	area.querySelector("input[name=Outline]    ").value   = style.Outline;
 	area.querySelector("input[name=Shadow]     ").value   = style.Shadow ;
-	[...area.querySelectorAll("input[name=Alignment]")].forEach((el) => { if (el.value == style.Alignment) el.click(); });
+	area.querySelectorAll("input[name=Alignment]").forEach((el) => { if (el.value == style.Alignment) el.click(); });
 	area.querySelector("input[name=MarginL]").value = style.MarginL;
 	area.querySelector("input[name=MarginR]").value = style.MarginR;
 	area.querySelector("input[name=MarginV]").value = style.MarginV;
 	
-	[...area.querySelector("fieldset.hold-style-ass").querySelectorAll("input")].forEach((input) => {
+	area.querySelector("fieldset.hold-style-ass").querySelectorAll("input").forEach((input) => {
 		if (input.name == "output") return;
 		input.disabled = ((this.viewPos == 0 && style.follow == "setting") || style.follow != "");
 	});
@@ -1034,32 +1031,33 @@ SmiEditor.prototype.refreshStyle = function() {
 			this.assStyle = new AssPart("V4+ Styles", AssPart.StylesFormat);
 			this.assStyle.body.push({});
 		}
-		const style = SmiFile.toAssStyle(this.style);
-		style.Name = this.area.classList.contains("main") ? "Default" : this.name;
-		this.assStyle.body[0] = style;
+		this.assStyle.body[0] = this.getAssStyle();
 		this.preview.querySelector("textarea[name=script]").value = (this.assStyle.toText() + "\n"); // 블록지정 편의성을 위해 줄바꿈 추가
 	}
 	
 	this.afterChangeSaved(this.isSaved());
 }
+SmiEditor.prototype.getAssStyle = function(assStyle) {
+	const style = SmiFile.toAssStyle(this.style, assStyle);
+	style.Name = (this.pos == 0 ? "Default" : this.name);
+	return style;
+}
 
 SmiEditor.prototype._redo = SmiEditor.prototype.redo;
 SmiEditor.prototype.redo = function(e) {
-	if (this.area.classList.contains("style")
-	 || this.area.classList.contains("ass")) {
-		// 스타일/ASS 편집기에선 기본 동작
+	if (this.area.classList.contains("style")) {
+		// 스타일 편집기에선 기본 동작
 		return;
 	}
 	this._redo();
 }
 SmiEditor.prototype._undo = SmiEditor.prototype.undo;
 SmiEditor.prototype.undo = function(e) {
-	if (this.area.classList.contains("style")
-	 || this.area.classList.contains("ass")) {
-		// 스타일/ASS 편집기에선 기본 동작
+	if (this.area.classList.contains("style")) {
+		// 스타일 편집기에선 기본 동작
 		return;
 	}
-		this._undo();
+	this._undo();
 }
 
 SmiEditor.prototype._insertSync = SmiEditor.prototype.insertSync;
@@ -1067,8 +1065,8 @@ SmiEditor.prototype.insertSync = function(mode=0) {
 	// 스타일 편집일 때 무시
 	if (this.area.classList.contains("style")) return;
 	
-	// ASS 편집일 때 동작
-	if (this.isAssHold || this.area.classList.contains("ass")) {
+	// ASS 추가 스크립트일 때 동작
+	if (this.isAssHold) {
 		// 선택된 객체 찾기
 		const itemView = document.activeElement.closest(".item");
 		if (!itemView) return;
@@ -1088,20 +1086,15 @@ SmiEditor.prototype.insertSync = function(mode=0) {
 		return;
 	}
 	
-	// 일반 SMI 동작
+	// SMI 에디터 동작
 	this._insertSync(mode);
 }
 SmiEditor.prototype._reSync = SmiEditor.prototype.reSync;
 SmiEditor.prototype.reSync = function(sync, limitRange=false) {
-	// 스타일 편집일 때 무시
-	if (this.area.classList.contains("style")) return;
+	// ASS 추가 스크립트 or 스타일 편집일 때 무시
+	if (this.isAssHold || this.area.classList.contains("style")) return;
 	
-	if (this.isAssHold) {
-		alert("ASS 에디터에선 사용하실 수 없습니다.");
-		return;
-	}
-	
-	// 일반 SMI 동작
+	// SMI 에디터 동작
 	if (!sync) {
 		sync = SmiEditor.getSyncTime();
 	}
@@ -1110,8 +1103,9 @@ SmiEditor.prototype.reSync = function(sync, limitRange=false) {
 }
 SmiEditor.prototype._toggleSyncType = SmiEditor.prototype.toggleSyncType;
 SmiEditor.prototype.toggleSyncType = function() {
-	// 스타일 편집일 때 무시
-	if (this.area.classList.contains("style")) return;
+	// ASS 추가 스크립트 or 스타일 편집일 때 무시
+	if (this.isAssHold || this.area.classList.contains("style")) return;
+	
 	// SMI 에디터 동작
 	this._toggleSyncType();
 }
@@ -1120,7 +1114,7 @@ SmiEditor.prototype.moveToSync = function(add=0) {
 	// 스타일 편집일 때 무시
 	if (this.area.classList.contains("style")) return;
 	
-	// ASS 편집일 때 동작
+	// ASS 추가 스크립트일 때 동작
 	if (this.isAssHold) {
 		// 선택된 객체 찾기
 		const itemView = document.activeElement.closest(".item");
@@ -1140,8 +1134,7 @@ SmiEditor.prototype.moveToSync = function(add=0) {
 SmiEditor.prototype._getText = SmiEditor.prototype.getText;
 SmiEditor.prototype.getText = function(forced) {
 	if (!forced) {
-		if (this.area.classList.contains("style")
-		 || this.area.classList.contains("ass")) {
+		if (this.area.classList.contains("style")) {
 			alert("SMI 에디터 모드가 아닙니다.");
 			throw new Error("SMI 에디터 모드 아님");
 			return;
@@ -1151,8 +1144,7 @@ SmiEditor.prototype.getText = function(forced) {
 }
 SmiEditor.prototype._setText = SmiEditor.prototype.setText;
 SmiEditor.prototype.setText = function(text, selection) {
-	if (this.area.classList.contains("style")
-	 || this.area.classList.contains("ass")) {
+	if (this.area.classList.contains("style")) {
 		alert("SMI 에디터 모드가 아닙니다.");
 		return;
 	}
@@ -1160,8 +1152,7 @@ SmiEditor.prototype.setText = function(text, selection) {
 }
 SmiEditor.prototype._getLine = SmiEditor.prototype.getLine;
 SmiEditor.prototype.getLine = function() {
-	if (this.area.classList.contains("style")
-	 || this.area.classList.contains("ass")) {
+	if (this.area.classList.contains("style")) {
 		alert("SMI 에디터 모드가 아닙니다.");
 		throw new Error("SMI 에디터 모드 아님");
 		return;
@@ -1170,8 +1161,8 @@ SmiEditor.prototype.getLine = function() {
 }
 SmiEditor.prototype._setLine = SmiEditor.prototype.setLine;
 SmiEditor.prototype.setLine = function(text, selection) {
-	if (this.area.classList.contains("style")
-	 || this.area.classList.contains("ass")) {
+	if (this.isAssHold) return;
+	if (this.area.classList.contains("style")) {
 		alert("SMI 에디터 모드가 아닙니다.");
 		return;
 	}
@@ -1179,6 +1170,7 @@ SmiEditor.prototype.setLine = function(text, selection) {
 }
 SmiEditor.prototype._inputText = SmiEditor.prototype.inputText;
 SmiEditor.prototype.inputText = function(text, standCursor) {
+	if (this.isAssHold) return;
 	if (this.area.classList.contains("ass")) {
 		alert("SMI 에디터 모드가 아닙니다.");
 		return;
@@ -1209,14 +1201,15 @@ SmiEditor.prototype.inputText = function(text, standCursor) {
 }
 SmiEditor.prototype._tagging = SmiEditor.prototype.tagging;
 SmiEditor.prototype.tagging = function(input, standCursor) {
-	if (this.area.classList.contains("style")
-	 || this.area.classList.contains("ass")) {
+	if (this.isAssHold) return;
+	if (this.area.classList.contains("style")) {
 		alert("SMI 에디터 모드가 아닙니다.");
 		return;
 	}
 	this._tagging(input, standCursor);
 }
 
+// 홀드 선택기 위치 재정렬
 Tab.prototype.updateHoldSelector = function() {
 	if (!this.withAss && this.holds.length <= 1) {
 		this.area.classList.remove("with-hold");
@@ -1303,7 +1296,7 @@ Tab.prototype.updateHoldSelector = function() {
 				// 홀드 시작
 				hold.selector.style.left = `${rate}%`;
 				
-				// 홀드끼리 영역 겹칠 경우 보완 필요
+				// 홀드끼리 영역 겹칠 경우 보완 필요 - pos와 viewPos 별도 할당
 				let pos = hold.pos;
 				if (pos > 0) {
 					while (posStatus[pos] && posStatus[pos].length) {
@@ -1359,35 +1352,38 @@ Tab.prototype.updateHoldSelector = function() {
 	});
 }
 Tab.prototype.selectHold = function(hold) {
-	// 단축키 홀드 전환 시, 입력기를 우선 해제해야 함
+	// 단축키 홀드 전환 시, 입력기 포커스를 우선 해제해야 함
 	const selectedHold = this.holds[this.holdIndex];
-	if (selectedHold && selectedHold.cm) {
-		selectedHold.cm.getInputField().blur();
-	}
+	selectedHold?.cm?.getInputField().blur();
 	
+	// 포커스 해제 보장을 위해 setTimeout
 	setTimeout(() => {
 		let index = hold;
 		if (isFinite(hold)) {
+			// 홀드 번호로 선택
 			if (this.withAss && hold < 0) {
-				hold = this.assHold;
+				hold = this.assHold; // ASS 추가 스크립트를 -1번 홀드로 간주
 			} else if (!(hold = this.holds[hold])) {
 				return;
 			}
 		} else {
+			// 홀드 객체로 선택
 			index = this.holds.indexOf(hold);
 		}
 		SmiEditor.selected = hold;
 		refreshAutoCompleteForAss();
 		
-		[...this.holdSelector.querySelectorAll(".selected")].forEach((el) => { el.classList.remove("selected"); });
+		// 기존에 선택된 홀드 비활성화 - 유일해야 하지만, 오작동을 고려하여 배열처럼 다룸
+		this.holdSelector.querySelectorAll(".selected").forEach((el) => { el.classList.remove("selected"); });
 		[...this.holdArea.getElementsByClassName("hold")].forEach((el) => { el.style.display = "none"; });
+		
+		// 선택한 홀드 활성화
 		hold.selector.classList.add("selected");
 		hold.area.style.display = "block";
 		hold.refresh();
 		if ((this.holdIndex = index) != 0) {
 			this.lastHold = this.holdIndex;
 		}
-		SmiEditor.Viewer.refresh();
 	}, 1);
 }
 Tab.prototype.selectLastHold = function() {
@@ -1492,7 +1488,7 @@ Tab.prototype.getAdditionalToAss = function(forSave=false) {
 		}
 	}
 	
-	// 프로젝트 파일 저장용일 경우 [Script Info] 생성
+	// 저장 시 [Script Info] 생성
 	const info = forSave ? assFile.getInfo(true) : null;
 	
 	let appends = this.area.querySelector(".tab-ass-appends textarea").value;
@@ -1535,11 +1531,11 @@ Tab.prototype.getAdditionalToAss = function(forSave=false) {
 		});
 	}
 	if (forSave) {
+		// 저장 시 ASS 추가 스크립트 재구성
 		this.area.querySelector(".tab-ass-appends textarea").value = assFile.toText();
 	}
 	
-	let events = this.assHold.assEditor.toEvents();
-	assFile.getEvents().body = events;
+	assFile.getEvents().body = this.assHold.assEditor.toEvents();
 	
 	log("getAdditionalToAss end", funcSince);
 	
@@ -1576,6 +1572,7 @@ Tab.prototype.getAdditionalToAss = function(forSave=false) {
 		
 		assFile.getEvents().format = AssEditor.FormatToSave;
 		
+		// 프로젝트 파일엔 주석 텍스트
 		const assText = assFile.toText();
 		if (assText) {
 			return `\n<!-- ASS\n${ assText }\n-->`;
@@ -1584,18 +1581,16 @@ Tab.prototype.getAdditionalToAss = function(forSave=false) {
 		}
 		
 	} else {
+		// ASS 변환 시엔 객체 리턴
 		return assFile;
 	}
 }
 Tab.prototype.getSaveText = function(withNormalize=true, withCombine=true, withComment=1, withFs=false, withKfs=false) {
 	this.holds.forEach((hold) => {
+		// SmiFile 쪽에서 다룰 수 있도록 .text 값 세팅
 		hold.text = hold.getValue();
 	});
-	let fs = [];
-	let additional = "";
-	if ((withComment > 0) && this.withAss) {
-		additional += this.getAdditionalToAss(true); // ASS 추가 내용 footer에 넣어주기
-	}
+	const additional = (((withComment > 0) && this.withAss) ? this.getAdditionalToAss(true) : ""); // ASS 추가 내용 footer에 넣어주기
 	return SmiFile.holdsToText(this.holds, withNormalize, withCombine, withComment, additional, withFs, withKfs, this.assHold, this.getAutomations());
 }
 Tab.prototype.onChangeSaved = function(hold) {
@@ -1627,6 +1622,8 @@ Tab.prototype.isSaved = function() {
 			return false;
 		}
 	}
+	
+	// TODO: ASS 추가 스크립트에 대해 현재 Events만 확인하고 있음
 	return this.assHold.assEditor.isSaved;
 }
 
@@ -1660,7 +1657,9 @@ Tab.prototype.toAss = async function(orderByEndSync=false) {
 		hold.smiFile = new SmiFile(hold.getValue());
 	});
 	const assFile = SmiFile.holdsToAss(this.holds, appendParts, append.getStyles().body, append.getEvents().body, playResX, playResY, orderByEndSync);
+	// 자체 ASS 그라데이션 태그 \grd에 대한 후처리
 	assFile.gradation();
+	// 마지막으로 Automation 처리
 	const automations = this.getAutomations();
 	for (const automation of automations) {
 		await assFile.automation(automation.target, automation.script, automation.withOrigin);
@@ -1744,10 +1743,11 @@ SmiEditor.prototype.moveAssPos = function(x, y) {
 		this.setText(SmiEditor.moveAssPos(this.getValue(), x, y));
 	}
 }
+// TODO: 위는 몰라도, 이걸 SmiEditor에 넣는 건 이상한 듯?
 SmiEditor.moveAssPos = function(text, x=0, y=0) {
 	if (!x && !y) return;
 	
-	// ASS 태그 문법 영역만 걸러내는 과정은 생략하고 그냥 전체에 진행함
+	// ASS 태그 문법 영역만 걸러내는 과정은 생략하고, 그냥 전체에 진행함
 	const lines = text.split("\n");
 	const assLines = [];
 	lines.forEach((line) => {
@@ -1884,24 +1884,9 @@ SmiEditor.moveAssPos = function(text, x=0, y=0) {
 	return assLines.join("\n");
 }
 
-Tab.prototype.setSpeed = function(fromFps=24, toFps=23.976) {
-	this.holds.forEach((hold) => {
-		const smiFile = new SmiFile(hold.getValue());
-		smiFile.body.forEach((sync) => {
-			sync.start = Math.round(sync.start * fromFps / toFps);
-		});
-		hold.setText(smiFile.toText());
-	});
-	
-	this.assHold.assEditor.syncs.forEach((sync) => {
-		sync.inputStart.value = Math.round(Number(sync.inputStart.value) * fromFps / toFps);
-		sync.inputEnd  .value = Math.round(Number(sync.inputEnd  .value) * fromFps / toFps);
-		sync.update();
-	});
-}
-
 SmiEditor.prototype.isSaved = function() {
 	if (this.isAssHold) {
+		// TODO: ASS 추가 스크립트에 대해 현재 Events만 확인하고 있음
 		return this.assEditor.isSaved;
 	} else {
 		if (this.style.Fontname == Subtitle.DefaultStyle.Fontname) {
@@ -1990,8 +1975,8 @@ SmiEditor.selectTab = function(index=-1) {
 	}
 	
 	const currentTab = tabs[tabIndex = index];
-	[...tabSelector.querySelectorAll(".selected")].forEach((el) => { el.classList.remove("selected"); });
-	[...document.querySelectorAll("#editor > .tab")].forEach((el) => { el.style.display = "none"; });
+	tabSelector.querySelectorAll(".selected").forEach((el) => { el.classList.remove("selected"); });
+	document.querySelectorAll("#editor > .tab").forEach((el) => { el.style.display = "none"; });
 	currentTab.th.classList.add("selected");
 	currentTab.area.style.display = "block";
 	if (_for_video_) { // 동영상 파일명으로 자막 파일을 연 경우 동영상 열기 불필요
@@ -2009,6 +1994,7 @@ SmiEditor.selectTab = function(index=-1) {
 	refreshPaddingBottom();
 }
 
+// 에디터 크기 달라지면 렌더링 필요
 window.onresize = function() {
 	if (!tabs.length) return;
 	tabs.forEach((tab) => {
@@ -2035,7 +2021,7 @@ window.deepCopyObj = function(obj) {
 	}
 }
 window.setDefault = function(target, dflt) {
-	let count = 0; // 변동 개수... 쓸 일이 있으려나?
+	let count = 0; // 변동 개수
 	for (let key in dflt) {
 		if (typeof dflt[key] == "object") {
 			if (Array.isArray(dflt[key])) {
@@ -2256,10 +2242,12 @@ window.init = function(jsonSetting, isBackup=true) {
 		saveSetting();
 	}
 	
+	// 홀드 추가 버튼
 	document.getElementById("btnAddHold").addEventListener("click", () => {
 		if (tabs.length == 0) return;
 		tabs[tabIndex].addHold();
 	});
+	// 싱크 가중치
 	const inputWeight = document.getElementById("inputWeight");
 	inputWeight.addEventListener("input", () => {
 		const weight = inputWeight.value;
@@ -2272,6 +2260,7 @@ window.init = function(jsonSetting, isBackup=true) {
 			inputWeight.setSelectionRange(cursor, cursor);
 		}
 	});
+	// 싱크 이동 단위
 	const inputUnit = document.getElementById("inputUnit");
 	inputUnit.addEventListener("input", () => {
 		const unit = inputUnit.value;
@@ -2284,6 +2273,7 @@ window.init = function(jsonSetting, isBackup=true) {
 			inputUnit.setSelectionRange(cursor, cursor);
 		}
 	});
+	// 싱크 당기기
 	document.getElementById("btnMoveToBack").addEventListener("click", () => {
 		if (tabs.length == 0) return;
 		const tab = tabs[tabIndex];
@@ -2291,6 +2281,7 @@ window.init = function(jsonSetting, isBackup=true) {
 		hold.moveSync(false);
 		hold.focus();
 	});
+	// 싱크 밀기
 	document.getElementById("btnMoveToForward").addEventListener("click", () => {
 		if (tabs.length == 0) return;
 		const tab = tabs[tabIndex];
@@ -2299,6 +2290,7 @@ window.init = function(jsonSetting, isBackup=true) {
 		hold.focus();
 	});
 	
+	// 검수 모드
 	const checkAutoFindSync = document.getElementById("checkAutoFindSync");
 	checkAutoFindSync.addEventListener("click", () => {
 		autoFindSync = checkAutoFindSync.checked;
@@ -2306,6 +2298,7 @@ window.init = function(jsonSetting, isBackup=true) {
 		const tab = tabs[tabIndex];
 		tab.holds[tab.holdIndex].focus();
 	});
+	// 키프레임 신뢰
 	const checkTrustKeyframe = document.getElementById("checkTrustKeyframe");
 	checkTrustKeyframe.addEventListener("click", () => {
 		if (SmiEditor.trustKeyFrame = checkTrustKeyframe.checked) {
@@ -2315,6 +2308,7 @@ window.init = function(jsonSetting, isBackup=true) {
 		}
 		if (tabs.length == 0) return;
 	});
+	// 우클릭 시 프레임 싱크 다시 분석
 	const forFrameSync = document.getElementById("forFrameSync");
 	forFrameSync.addEventListener("contextmenu", () => {
 		if (forFrameSync.classList.contains("disabled")) return; // 재생성 중일 땐 무시
@@ -2347,6 +2341,7 @@ window.init = function(jsonSetting, isBackup=true) {
 		}
 	});
 	
+	// 탭 관련
 	document.getElementById("btnNewTab").addEventListener("click", () => {
 		openNewTab();
 	});
@@ -2502,6 +2497,7 @@ window.init = function(jsonSetting, isBackup=true) {
 		});
 	}
 	
+	// ASS 추가 스크립트 홀드로 꺼내기
 	document.getElementById("assSplitHoldSelector").addEventListener("click", (e) => {
 		const btn = e.target.closest("button");
 		if (btn) {
@@ -2513,7 +2509,8 @@ window.init = function(jsonSetting, isBackup=true) {
 		}
 	});
 	
-	{	const colorPicker = document.getElementById("colorPicker");
+	{	// 웹뷰 색상 선택기
+		const colorPicker = document.getElementById("colorPicker");
 		colorPicker.addEventListener("keydown", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -2645,6 +2642,8 @@ window.init = function(jsonSetting, isBackup=true) {
 	
 	log("init end", funcSince);
 	
+	// TODO: 탭은 최대 4개까지..랑 별개로, afterInit에서 이걸 왜 넣었는지 기억이 안 남...
+	// 지금은 탭 개수 제한도 풀었는데...
 	binder.afterInit(setting.useTab ? 4 : 1);
 }
 
@@ -2672,6 +2671,7 @@ window.setSetting = function(setting, initial=false) {
 	Smi.syncPreset = setting.sync.preset.replaceAll("{lang}", setting.sync.lang);
 	
 	if (initial) {
+		// 최초 실행 시 설정 양식 버전 확인
 		if (setting.useHighlight == false) {
 			// 문법 하이라이트 없는 버전에서 업데이트 시 기본값
 			setting.highlight = { parser: "", style: "eclipse" };
@@ -2698,7 +2698,7 @@ window.setSetting = function(setting, initial=false) {
 			delete(setting.css);
 		}
 		
-		// 스크롤바 버튼 새로 그려야 함
+		// 기존 스타일 스크롤바 버튼 새로 그려야 함
 		let button = "";
 		let disabled = "";
 		if (setting.scrollShow == 0) {
@@ -2718,6 +2718,7 @@ window.setSetting = function(setting, initial=false) {
 			x = v2; y = v1; c.moveTo(x-v15, y); c.lineTo(x+v20, y-v35), c.lineTo(x+v20, y+v35); c.closePath();
 			x = v2; y = v2; c.moveTo(x+v15, y); c.lineTo(x-v20, y+v35), c.lineTo(x-v20, y-v35); c.closePath();
 			
+			// 테두리색/글자색 평균
 			const r = Math.floor((Number("0x" + setting.color.border.substring(1,3)) + Number("0x" + setting.color.text.substring(1,3))) / 2);
 			const g = Math.floor((Number("0x" + setting.color.border.substring(3,5)) + Number("0x" + setting.color.text.substring(3,5))) / 2);
 			const b = Math.floor((Number("0x" + setting.color.border.substring(5,7)) + Number("0x" + setting.color.text.substring(5,7))) / 2);
@@ -2725,20 +2726,47 @@ window.setSetting = function(setting, initial=false) {
 			c.fill();
 			button = SmiEditor.canvas.toDataURL();
 			
+			// 테두리색
 			c.fillStyle = setting.color.border;
 			c.fill();
 			disabled = SmiEditor.canvas.toDataURL();
 		}
-		fetch("lib/Jamaker.color.css?261120").then(async (response) => {
-			let preset = await response.text();
+		{	// 색상 설정
 			let styleColor = document.getElementById("styleColor");
 			if (!styleColor) {
 				document.head.append(styleColor = document.createElement("style"));
 				styleColor.id = "styleColor";
 			}
 			
-			if (button.length) {
-				preset = preset.replaceAll("[button]", button).replaceAll("[buttonDisabled]", disabled);
+			let preset = `
+			:root {
+				--color-background   : [background];
+				--color-background-00: [background]00;
+				--color-selector     : [selector];
+				--color-border       : [border];
+				--color-tab          : [tab];
+				--color-tabBorder    : [tabBorder];
+				--color-tabBorder-7f : [tabBorder]7f;
+				--color-editor       : [editor];
+				--color-editor-7f    : [editor]7f;
+				--color-text         : [text];
+				--color-text-22      : [text]22;
+				--color-hover        : [hover];
+				--color-notSaved     : [notSaved];
+				--color-notSaved-aa  : [notSaved]aa;
+				--color-syncBorder   : [syncBorder];
+				--color-syncError    : [syncError];
+				--color-syncEqual    : [syncEqual];
+				--color-editorHL     : [editorHL];
+				--color-editorHL-00  : [editorHL]00;
+				--color-editorHL-af  : [editorHL]af;
+				--color-editorHL-ff  : [editorHL]ff;
+				--url-button: [button];
+				--url-button-disabled: [buttonDisabled];
+			}\n`;
+			
+			if (button) {
+				preset = preset.replaceAll("[button]", `url("${button}")`).replaceAll("[buttonDisabled]", `url("${disabled}")`);
 				document.body.classList.add   ("classic-scrollbar");
 			} else {
 				document.body.classList.remove("classic-scrollbar");
@@ -2786,7 +2814,7 @@ window.setSetting = function(setting, initial=false) {
 							editors.push(hold);
 						});
 						// Automation 에디터도 억지로 SmiEditor 배열에 끼워넣어서 갱신
-						[...tabs[0].assHold.area.querySelectorAll(".automation-body")].forEach((aBody) => {
+						tabs[0].assHold.area.querySelectorAll(".automation-body").forEach((aBody) => {
 							const cm = eData(aBody).cm;
 							editors.push({ refreshHighlight: function () { cm.refresh(); } });
 						});
@@ -2796,24 +2824,15 @@ window.setSetting = function(setting, initial=false) {
 					return editors;
 				});
 			} else {
-				setStyleWithHighlight()
-			}
-		});
-		
-		if (SmiEditor.Finder && SmiEditor.Finder.window) {
-			if (SmiEditor.Finder.window.iframe?.contentWindow?.setColor) {
-				// 찾기/바꾸기 내재화했을 경우
-				SmiEditor.Finder.window.iframe.contentWindow.setColor(setting.color);
-				
-			} else if (SmiEditor.Finder.window.setColor) {
-				// 찾기/바꾸기 별도 창일 경우
-				SmiEditor.Finder.window.setColor(setting.color);
+				setStyleWithHighlight();
 			}
 		}
+		
+		SmiEditor.Finder.window?.setColor(setting.color);
 	}
 	if (initial || (oldSetting.size != setting.size)) {
-		fetch("lib/Jamaker.size.css?261120").then(async (response) => {
-			let preset = await response.text();
+		{	// 배율 설정
+			let preset = `:root { --base-size: 20px; }`;
 			
 			let styleSize = document.getElementById("styleSize");
 			if (!styleSize) {
@@ -2829,22 +2848,9 @@ window.setSetting = function(setting, initial=false) {
 			tabs.forEach((tab) => {
 				tab.updateHoldSelector();
 			});
-		});
-		
-		// 찾기/바꾸기 내재화했을 경우
-		if (SmiEditor.Finder?.window?.iframe?.contentWindow?.setSize) {
-			SmiEditor.Finder.window.iframe.contentWindow.setSize(setting.size);
-			const w = 440 * setting.size;
-			const h = 220 * setting.size;
-			SmiEditor.Finder.window.frame.css({
-					top: (window.innerHeight - h) / 2
-				,	left: (window.innerWidth - w) / 2
-				,	width: w
-				,	height: h
-			});
 		}
 	}
-	{
+	{	// TODO: undefined 처리를 왜 했었지?
 		if (setting.sync.kLimit == undefined) {
 			setting.sync.kLimit = 200;
 		}
@@ -2874,7 +2880,7 @@ window.setSetting = function(setting, initial=false) {
 	AssEvent.useAlignDialogue = setting.viewer.useAlign;
 	AssEvent.rubyPos = (Number(setting.viewer.rubyPos) / 100);
 	
-	{
+	{	// 플레이어 설정
 		const dll = setting.player.control.dll;
 		if (dll) {
 			const playerSetting = setting.player.control[dll];
@@ -2884,6 +2890,7 @@ window.setSetting = function(setting, initial=false) {
 		}
 	}
 	
+	// 홀드 결합 시 정렬 맞춤은 미리보기 설정을 따름
 	Combine.css = setting.viewer.css;
 	if (!setting.defStyle) {
 		setting.defStyle = {
@@ -2919,12 +2926,12 @@ window.setSetting = function(setting, initial=false) {
 	Subtitle.DefaultStyle = setting.defStyle;
 	Subtitle.DefaultStyle.Fontsize = Math.round(Number(setting.viewer.size) / 5.86 * (25.5 * 1.001) * 100) / 100;
 	
-	[...document.querySelectorAll("input[name=Fontname]")].forEach((input) => {
+	document.querySelectorAll("input[name=Fontname]").forEach((input) => {
 		input.placeholder = Subtitle.DefaultStyle.Fontname;
 	});
 	SmiEditor.stylePreset.querySelector("input[name=Fontname]").placeholder = Subtitle.DefaultStyle.Fontname;
 	
-	{
+	{	// 상단 메뉴 설정
 		if (!menustrip) {
 			document.body.append((menustrip = new MenuStrip()).view);
 			MenuStrip.prototype._unfocus = MenuStrip.prototype.unfocus;
@@ -2995,7 +3002,7 @@ window.setHighlights = function(list) {
 }
 
 window.openSetting = function() {
-	SmiEditor.settingWindow = window.open("setting.html?261120", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
+	SmiEditor.settingWindow = window.open("setting.html?261210", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
 	binder.moveWindow("setting"
 			, (setting.window.x < setting.player.window.x && setting.window.width < 880)
 			  ? (setting.window.x + (40 * DPI))
@@ -3028,6 +3035,7 @@ window.refreshPaddingBottom = function() {
 }
 
 window.openHelp = function(name) {
+	// http로 시작하면 절대경로 - 쓰일 일이 있나?
 	const url = (name.substring(0, 4) == "http") ? name : `help/${ name.replaceAll("..", "").replaceAll(":", "") }.html`;
 	SmiEditor.helpWindow = window.open(url, "help", "scrollbars=no,location=no,resizable=no,width=1,height=1");
 	binder.moveWindow("help"
@@ -3044,19 +3052,18 @@ window.openHelp = function(name) {
 window.runIfCanOpenNewTab = function(func) {
 	tabToCloseAfterRun = null;
 	if (!setting.useTab) {
-		// 탭 미사용 -> 현재 파일 닫기
+		// 탭 미사용 -> 현재 파일 닫아야 새 탭 열 수 있음
+		// TODO: 탭 여러 개 연 상태에서 탭 미사용 설정한 경우엔 여러 개 남아 있나?
 		if (tabs.length) {
 			const currentTab = tabs[0];
 			const ths = document.getElementById("ths");
 			const firstTh = (ths.childNodes.length > 1) ? ths.childNodes[0] : null;
-			for (let i = 0; i < currentTab.holds.length; i++) {
-				if (!currentTab.isSaved()) {
-					confirm("현재 파일을 닫을까요?", () => {
-						tabToCloseAfterRun = firstTh;
-						func();
-					});
-					return;
-				}
+			if (!currentTab.isSaved()) {
+				confirm("현재 파일을 닫을까요?", () => {
+					tabToCloseAfterRun = firstTh;
+					func();
+				});
+				return;
 			}
 			tabToCloseAfterRun = firstTh;
 		}
@@ -3086,7 +3093,7 @@ window.resizeTabSelector = function(scrollToEnd=false) {
 	ths.style.transition = "0s";
 	
 	let width = 0;
-	[...ths.childNodes].forEach((th) => {
+	ths.childNodes.forEach((th) => {
 		width += th.getBoundingClientRect().width;
 	});
 	ths.style.width = `${width}px`;
@@ -3269,27 +3276,9 @@ window.saveFile = function(asNew, isExport) {
 			{
 				appendStyles.body.forEach((assStyle) => {
 					const arrStyle = [];
-					arrStyle.push(assStyle.Fontname);
-					arrStyle.push(assStyle.Fontsize);
-					arrStyle.push(assStyle.PrimaryColour  );
-					arrStyle.push(assStyle.SecondaryColour);
-					arrStyle.push(assStyle.OutlineColour  );
-					arrStyle.push(assStyle.BackColour     );
-					arrStyle.push(assStyle.Bold       );
-					arrStyle.push(assStyle.Italic     );
-					arrStyle.push(assStyle.Underline  );
-					arrStyle.push(assStyle.StrikeOut  );
-					arrStyle.push(assStyle.ScaleX     );
-					arrStyle.push(assStyle.ScaleY     );
-					arrStyle.push(assStyle.Spacing    );
-					arrStyle.push(assStyle.Angle      );
-					arrStyle.push(assStyle.BorderStyle);
-					arrStyle.push(assStyle.Outline    );
-					arrStyle.push(assStyle.Shadow     );
-					arrStyle.push(assStyle.Alignment  );
-					arrStyle.push(assStyle.MarginL    );
-					arrStyle.push(assStyle.MarginR    );
-					arrStyle.push(assStyle.MarginV    );
+					SmiFile.StyleFormat.forEach((name) => {
+						arrStyle.push(assStyle[name]);
+					});
 					assStyles[assStyle.Name] = SmiFile.parseStyle(arrStyle.join(","));
 					assStyles[assStyle.Name].orig = assStyle;
 				});
@@ -4674,27 +4663,9 @@ window.splitHold = function(tab, styleName) {
 			if (styles.body[i].Name == styleName) {
 				const assStyle = styles.body[i];
 				const arrStyle = [];
-				arrStyle.push(assStyle.Fontname);
-				arrStyle.push(assStyle.Fontsize);
-				arrStyle.push(assStyle.PrimaryColour  );
-				arrStyle.push(assStyle.SecondaryColour);
-				arrStyle.push(assStyle.OutlineColour  );
-				arrStyle.push(assStyle.BackColour     );
-				arrStyle.push(assStyle.Bold       );
-				arrStyle.push(assStyle.Italic     );
-				arrStyle.push(assStyle.Underline  );
-				arrStyle.push(assStyle.StrikeOut  );
-				arrStyle.push(assStyle.ScaleX     );
-				arrStyle.push(assStyle.ScaleY     );
-				arrStyle.push(assStyle.Spacing    );
-				arrStyle.push(assStyle.Angle      );
-				arrStyle.push(assStyle.BorderStyle);
-				arrStyle.push(assStyle.Outline    );
-				arrStyle.push(assStyle.Shadow     );
-				arrStyle.push(assStyle.Alignment  );
-				arrStyle.push(assStyle.MarginL    );
-				arrStyle.push(assStyle.MarginR    );
-				arrStyle.push(assStyle.MarginV    );
+				SmiFile.StyleFormat.forEach((name) => {
+					arrStyle.push(assStyle[name]);
+				});
 				style = SmiFile.parseStyle(arrStyle.join(","));
 				
 				const next = styles.body.slice(i + 1);
@@ -4941,6 +4912,7 @@ SmiEditor.focusRequired = function() {
 	return false;
 }
 
+// ASS변환용 주석에서 SMI 텍스트 재생성
 window.generateSmiFromAss = function(keepHoldsAss=true) {
 	const origins = [];
 	
@@ -5285,7 +5257,7 @@ SmiEditor.Addon = {
 				,	url: url
 				,	values: values
 			}
-			this.windows.addon = window.open("addon/ExtSubmit.html?261120", "addon", "scrollbars=no,location=no,width=1,height=1");
+			this.windows.addon = window.open("addon/ExtSubmit.html?261210", "addon", "scrollbars=no,location=no,width=1,height=1");
 			setTimeout(() => {
 				SmiEditor.Addon.moveWindowToSetting("addon");
 			}, 1);
@@ -5394,7 +5366,7 @@ window.extSubmit = function(method, url, values, withoutTag=true) {
 			// 맞춤법 검사기 같은 데에 보내기 전에 태그 탈출 처리
 			if (withoutTag) {
 				Subtitle._tmp.innerHTML = value.replaceAll(/<br>/gi, " ");
-				[...Subtitle._tmp.querySelectorAll("style")].forEach((el) => { el.innerHTML = ""; }); // <STYLE> 태그 내의 주석은 innerText로 잡힘
+				Subtitle._tmp.querySelectorAll("style").forEach((el) => { el.innerHTML = ""; }); // <STYLE> 태그 내의 주석은 innerText로 잡힘
 				value = Subtitle._tmp.innerText;
 				value = value.replaceAll("​", "").replaceAll("　", " ").replaceAll(" ", " ");
 				while (value.indexOf("  ") >= 0) {
@@ -5467,7 +5439,7 @@ window.extSubmitSpeller = function () {
 		
 		// 태그 탈출 처리
 		Subtitle._tmp.innerHTML = value.replaceAll(/<br>/gi, " ");
-		[...Subtitle._tmp.querySelectorAll("style")].forEach((el) => { el.innerHTML = ""; }); // <STYLE> 태그 내의 주석은 innerText로 잡힘
+		Subtitle._tmp.querySelectorAll("style").forEach((el) => { el.innerHTML = ""; }); // <STYLE> 태그 내의 주석은 innerText로 잡힘
 		value = Subtitle._tmp.innerText;
 		value = value.replaceAll("​", "").replaceAll("　", " ").replaceAll(" ", " ");
 		while (value.indexOf("  ") >= 0) {
@@ -5539,29 +5511,28 @@ window.extSubmitSpeller = function () {
 		
 		// 신버전 창 켜진 후 스크립트로 검사 실행
 		SmiEditor.Addon.openExt("https://nara-speller.co.kr/speller"
-		,	[	"window.taChekcer = setInterval(() => {"
-			,	"	const ta = document.getElementsByTagName('textarea')[0];"
-			,	"	if (ta) clearInterval(window.taChecker);"
-			,	"	else return;"
-			,	`	ta.value = ${ JSON.stringify(value) };`
-			,	"	ta.dispatchEvent(new Event('input', { bubbles: true }));"
-			,	"	setTimeout(() => {"
-			,	"		const buttons = document.getElementsByTagName('button');"
-			,	"		let btnToggle = null;"
-			,	"		let btnSubmit = null;"
-			,	"		[...buttons].forEach((button) => {"
-			,	"			if (button.getAttribute('aria-label')?.indexOf('강한') >= 0) {"
-			,	"				btnToggle = button;"
-			,	"			};"
-			,	"			if (button.innerText.indexOf('검사하기') >= 0) {"
-			,	"				btnSubmit = button;"
-			,	"			};"
-			,	"		});"
-			,	"		btnToggle?.click();"
-			,	"		setTimeout(() => { btnSubmit?.click(); }, 00);"
-			,	"	});"
-			,	"}, 100);"
-			].join("\n")
+		,	`window.taChekcer = setInterval(() => {
+				const ta = document.getElementsByTagName('textarea')[0];
+				if (ta) clearInterval(window.taChecker);
+				else return;
+				ta.value = ${ JSON.stringify(value) };
+				ta.dispatchEvent(new Event('input', { bubbles: true }));
+				setTimeout(() => {
+					const buttons = document.getElementsByTagName('button');
+					let btnToggle = null;
+					let btnSubmit = null;
+					[...buttons].forEach((button) => {
+						if (button.getAttribute('aria-label')?.indexOf('강한') >= 0) {
+							btnToggle = button;
+						};
+						if (button.innerText.indexOf('검사하기') >= 0) {
+							btnSubmit = button;
+						};
+					});
+					btnToggle?.click();
+					setTimeout(() => { btnSubmit?.click(); }, 00);
+				});
+			}, 100);`
 		);
 	}
 }
@@ -6151,9 +6122,9 @@ window.setAssKaraokeFromSmi = function(kf=false) {
 				for (let i = 0; i < group.lineCount; i++) {
 					let maxAttrCount = 1;
 					for (let j = 0; j < group.smis.length; j++) {
-						let count = group.smis[j].lineAttrs[i].length;
-						if (count == 1 && group.smis[j].lineAttrs[i].attrs) {
-							count = group.smis[j].lineAttrs[i].attrs.length;
+						let count = group.smis[j].lineAttrs.length;
+						if (count == 1 && group.smis[j].lineAttrs[0].attrs) {
+							count = group.smis[j].lineAttrs[0].attrs.length;
 						}
 						if (count > 1) {
 							maxAttrCount = count;
