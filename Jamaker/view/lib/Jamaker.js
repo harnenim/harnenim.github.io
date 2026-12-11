@@ -1,9 +1,9 @@
-﻿import "./MenuStrip.js?261210";
-import "./Subtitle.Converter.js?261210";
-import "./AutoCompleteCodeMirror.js?261210";
-import "./SmiEditor.js?261210";
-import "./AssEditor.js?261210";
-import "./highlight/cm/javascript.js?261210";
+﻿import "./MenuStrip.js?261211";
+import "./Subtitle.Converter.js?261211";
+import "./AutoCompleteCodeMirror.js?261211";
+import "./SmiEditor.js?261211";
+import "./AssEditor.js?261211";
+import "./highlight/cm/javascript.js?261211";
 
 {
 	document.head.querySelectorAll("link").forEach((el) => {
@@ -14,7 +14,7 @@ import "./highlight/cm/javascript.js?261210";
 	
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./Jamaker.css?261210", import.meta.url).href;
+	link.href = new URL("./Jamaker.css?261211", import.meta.url).href;
 	document.head.append(link);
 }
 
@@ -695,6 +695,7 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 					tab.holds.forEach((hold) => {
 						hold.style.withAss = true;
 					});
+					SmiEditor.withAss = true;
 				} else {
 					// ASS 변환 비활성화 시
 					tab.area.classList.remove("ass");
@@ -702,6 +703,7 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 					tab.holds.forEach((hold) => {
 						hold.style.withAss = false;
 					});
+					SmiEditor.withAss = false;
 				}
 			}
 		}
@@ -1989,6 +1991,7 @@ SmiEditor.selectTab = function(index=-1) {
 	}
 	SmiEditor.Viewer.refresh();
 	(SmiEditor.selected = currentTab.holds[currentTab.holdIndex]).refresh();
+	SmiEditor.withAss = currentTab.withAss ? true : false;
 	
 	// 탭에 따라 홀드 여부 다를 수 있음
 	refreshPaddingBottom();
@@ -3002,7 +3005,7 @@ window.setHighlights = function(list) {
 }
 
 window.openSetting = function() {
-	SmiEditor.settingWindow = window.open("setting.html?261210", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
+	SmiEditor.settingWindow = window.open("setting.html?261211", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
 	binder.moveWindow("setting"
 			, (setting.window.x < setting.player.window.x && setting.window.width < 880)
 			  ? (setting.window.x + (40 * DPI))
@@ -5257,7 +5260,7 @@ SmiEditor.Addon = {
 				,	url: url
 				,	values: values
 			}
-			this.windows.addon = window.open("addon/ExtSubmit.html?261210", "addon", "scrollbars=no,location=no,width=1,height=1");
+			this.windows.addon = window.open("addon/ExtSubmit.html?261211", "addon", "scrollbars=no,location=no,width=1,height=1");
 			setTimeout(() => {
 				SmiEditor.Addon.moveWindowToSetting("addon");
 			}, 1);

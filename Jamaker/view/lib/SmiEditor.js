@@ -1,20 +1,20 @@
-﻿import "./SubtitleObject.js?261210";
+﻿import "./SubtitleObject.js?261211";
 
-import "./highlight/cm/codemirror.js?261210";
-import "./highlight/cm/scrollpastend.js?261210";
-import "./highlight/cm/mark-selection.js?261210";
-import "./highlight/cm/active-line.js?261210";
-import "./highlight/cm/sami.js?261210";
+import "./highlight/cm/codemirror.js?261211";
+import "./highlight/cm/scrollpastend.js?261211";
+import "./highlight/cm/mark-selection.js?261211";
+import "./highlight/cm/active-line.js?261211";
+import "./highlight/cm/sami.js?261211";
 
 {
 	let link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./SmiEditor.css?261210", import.meta.url).href;
+	link.href = new URL("./SmiEditor.css?261211", import.meta.url).href;
 	document.head.append(link);
 	
 	link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./highlight/cm/codemirror.css?261210", import.meta.url).href;
+	link.href = new URL("./highlight/cm/codemirror.css?261211", import.meta.url).href;
 	document.head.append(link);
 }
 
@@ -1186,7 +1186,7 @@ SmiEditor.cmKeydownHandler = (cm, e) => {
 			if (e.ctrlKey) { // Ctrl+Enter → <br>
 				e.preventDefault();
 				editor.insertBR();
-			} else if (e.shiftKey) { // Shift+Enter → \N (ASS 줄바꿈)
+			} else if (SmiEditor.withAss && e.shiftKey) { // Shift+Enter → \N (ASS 줄바꿈)
 				e.preventDefault();
 				editor.insertBR("\\N");
 			}
@@ -2627,7 +2627,7 @@ SmiEditor.Finder = {
 	last: { find: "", replace: "", withCase: false, reverse: false }
 ,	open: function(isReplace) {
 		this.onload = (isReplace ? this.onloadReplace : this.onloadFind);
-		let newWindow = window.open("finder.html?261210", "finder", "scrollbars=no,location=no,width=400,height=220");
+		let newWindow = window.open("finder.html?261211", "finder", "scrollbars=no,location=no,width=400,height=220");
 		if (newWindow) this.window = newWindow; // WebView2에서 팝업 재활용할 경우 null이 될 수 있음
 		binder.focus("finder");
 	}
@@ -2823,7 +2823,7 @@ SmiEditor.Finder = {
 SmiEditor.Viewer = {
 	window: null
 ,	open: function() {
-		let newWindow = window.open("viewer.html?261210", "viewer", "scrollbars=no,location=no,width=1,height=1");
+		let newWindow = window.open("viewer.html?261211", "viewer", "scrollbars=no,location=no,width=1,height=1");
 		if (newWindow) { // WebView2에서 팝업 재활용할 경우 null이 될 수 있음
 			this.window = newWindow.iframe?.contentWindow ?? newWindow; // 웹샘플 iframe 버전 대응
 		}

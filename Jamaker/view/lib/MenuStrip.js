@@ -1,7 +1,7 @@
 ﻿{
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./MenuStrip.css?261210", import.meta.url).href;
+	link.href = new URL("./MenuStrip.css?261211", import.meta.url).href;
 	document.head.append(link);
 }
 
