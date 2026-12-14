@@ -1,9 +1,9 @@
-﻿import "./MenuStrip.js?261211";
-import "./Subtitle.Converter.js?261211";
-import "./AutoCompleteCodeMirror.js?261211";
-import "./SmiEditor.js?261211";
-import "./AssEditor.js?261211";
-import "./highlight/cm/javascript.js?261211";
+﻿import "./MenuStrip.js?261214";
+import "./Subtitle.Converter.js?261214";
+import "./AutoCompleteCodeMirror.js?261214";
+import "./SmiEditor.js?261214";
+import "./AssEditor.js?261214";
+import "./highlight/cm/javascript.js?261214";
 
 {
 	document.head.querySelectorAll("link").forEach((el) => {
@@ -14,7 +14,7 @@ import "./highlight/cm/javascript.js?261211";
 	
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./Jamaker.css?261211", import.meta.url).href;
+	link.href = new URL("./Jamaker.css?261214", import.meta.url).href;
 	document.head.append(link);
 }
 
@@ -1990,7 +1990,7 @@ SmiEditor.selectTab = function(index=-1) {
 		binder.setPath("");
 	}
 	SmiEditor.Viewer.refresh();
-	(SmiEditor.selected = currentTab.holds[currentTab.holdIndex]).refresh();
+	(SmiEditor.selected = currentTab.holds[currentTab.holdIndex])?.refresh();
 	SmiEditor.withAss = currentTab.withAss ? true : false;
 	
 	// 탭에 따라 홀드 여부 다를 수 있음
@@ -3005,7 +3005,7 @@ window.setHighlights = function(list) {
 }
 
 window.openSetting = function() {
-	SmiEditor.settingWindow = window.open("setting.html?261211", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
+	SmiEditor.settingWindow = window.open("setting.html?261214", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
 	binder.moveWindow("setting"
 			, (setting.window.x < setting.player.window.x && setting.window.width < 880)
 			  ? (setting.window.x + (40 * DPI))
@@ -5260,7 +5260,7 @@ SmiEditor.Addon = {
 				,	url: url
 				,	values: values
 			}
-			this.windows.addon = window.open("addon/ExtSubmit.html?261211", "addon", "scrollbars=no,location=no,width=1,height=1");
+			this.windows.addon = window.open("addon/ExtSubmit.html?261214", "addon", "scrollbars=no,location=no,width=1,height=1");
 			setTimeout(() => {
 				SmiEditor.Addon.moveWindowToSetting("addon");
 			}, 1);

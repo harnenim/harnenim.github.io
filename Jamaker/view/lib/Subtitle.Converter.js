@@ -1,5 +1,5 @@
-﻿import "./SubtitleObject.js?261211";
-import "./polygon-clipping.umd.min.js?261211";
+﻿import "./SubtitleObject.js?261214";
+import "./polygon-clipping.umd.min.js?261214";
 
 window.Combine = {
 	css: 'font-family: 맑은 고딕;'

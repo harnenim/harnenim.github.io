@@ -1,9 +1,9 @@
-﻿import "./SubtitleObject.js?261211";
+﻿import "./SubtitleObject.js?261214";
 
 {
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./AssEditor.css?261211", import.meta.url).href;
+	link.href = new URL("./AssEditor.css?261214", import.meta.url).href;
 	document.head.append(link);
 }
 

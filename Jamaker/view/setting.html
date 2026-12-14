@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>설정</title>
-<script src="lib/popup.js?261211"></script>
-<script src="lib/SmiEditor.js?261211" type="module"></script>
-<script src="lib/highlight/cm/javascript.js?261211" type="module"></script>
+<script src="lib/popup.js?261214"></script>
+<script src="lib/SmiEditor.js?261214" type="module"></script>
+<script src="lib/highlight/cm/javascript.js?261214" type="module"></script>
 <script>
 windowName = "setting";
 
@@ -1990,6 +1990,7 @@ body {
 	color: var(--color-text);
 }
 #settingNav > a {
+	position: relative;
 	background: var(--color-tab);
 	color: var(--color-text);
 }
@@ -1999,6 +2000,16 @@ body {
 }
 #settingNav > a:hover {
 	background: var(--color-background);
+}
+#settingNav > a:after { /* border-bottom 왼쪽 가장자리 덮기 */
+	display: block;
+	content: "";
+	position: absolute;
+	top: 30px;
+	left: -1px;
+	width: 1px;
+	height: 1px;
+	background: var(--color-tabBorder);
 }
 
 #fieldWindow > fieldset:hover {
@@ -2272,7 +2283,7 @@ body:not(.hl) .CodeMirror .CodeMirror-cursor {
 					<p>설정창 열기</p>
 				</li>
 				<li data-input="openAddon('~~.html')">
-					<h4>openAddon("~~.html?261211")</h4>
+					<h4>openAddon("~~.html?261214")</h4>
 					<p>직접 만든 부가기능 창을 열 수 있습니다.</p>
 				</li>
 			</ul>
