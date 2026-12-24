@@ -1,4 +1,18 @@
-[ { "version": "2026.12.15"
+[ { "version": "2026.12.24"
+  , "comment":
+    [ "<RUBY> 태그 ASS 변환 시 줄표 정렬 미반영 문제 수정"
+    , "홀드별 ASS 기본 주석 설정 추가"
+    ]
+  , "files":
+    [ "view/lib/Jamaker.css"
+    , "view/lib/Jamaker.js"
+    , "view/lib/setting.js"
+    , "view/lib/Subtitle.Converter.js"
+    , "view/lib/SubtitleObject.js"
+    , "view/Jamaker.html"
+    ]
+  }
+, { "version": "2026.12.15"
   , "comment":
     [ "과거 프레임워크 변경 시부터 ANSI 파일 정상적으로 못 읽게 된 문제 수정"
     , "ASS 변환 활성화 시 Shift+Enter로 \\N 입력"
