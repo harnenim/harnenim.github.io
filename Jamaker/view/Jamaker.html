@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Jamaker</title>
-<script src="lib/webview.js?261214"></script>
-<script src="lib/setting.js?261214"></script>
-<script src="lib/Jamaker.js?261214" type="module"></script>
+<script src="lib/webview.js?261224"></script>
+<script src="lib/setting.js?261224"></script>
+<script src="lib/Jamaker.js?261224" type="module"></script>
 <style id="styleBeforeLoad"> body { display: none; } </style>
 <script> ready(() => { setTimeout(() => { document.getElementById("styleBeforeLoad").remove(); }, 1); }); </script>
 </head>
@@ -177,6 +177,11 @@
 							</tr>
 						</tbody>
 					</table>
+				</div>
+				<div class="hold-style-comment">
+					<span>기본값</span><textarea name="comment" placeholder="&lt;!-- ASS 형태의 주석이 없는 대사에 변환 기본값 부여
+주석이 없는 각 싱크에 대해
+&lt;!-- ASS\n[기본값]\nEND\n--&gt; 주석이 들어간 것처럼 출력합니다."></textarea>
 				</div>
 			</fieldset>
 		</div>

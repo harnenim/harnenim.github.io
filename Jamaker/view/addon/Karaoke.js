@@ -1,5 +1,5 @@
 ﻿document.head.querySelectorAll("link").forEach((el) => {
-	if (el.href.endsWith("/popup.css?261214")) {
+	if (el.href.endsWith("/popup.css?261224")) {
 		el.remove();
 	}
 });

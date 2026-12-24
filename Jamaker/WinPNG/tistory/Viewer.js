@@ -1,5 +1,5 @@
-﻿import "./Subtitle.Converter.js?261214";
-import "./jszip.min.js?261214";
+﻿import "./Subtitle.Converter.js?261224";
+import "./jszip.min.js?261224";
 import "./WinPNG.js?261112";
 
 function initialSetting() {

@@ -1,9 +1,9 @@
-﻿import "./MenuStrip.js?261214";
-import "./Subtitle.Converter.js?261214";
-import "./AutoCompleteCodeMirror.js?261214";
-import "./SmiEditor.js?261214";
-import "./AssEditor.js?261214";
-import "./highlight/cm/javascript.js?261214";
+﻿import "./MenuStrip.js?261224";
+import "./Subtitle.Converter.js?261224";
+import "./AutoCompleteCodeMirror.js?261224";
+import "./SmiEditor.js?261224";
+import "./AssEditor.js?261224";
+import "./highlight/cm/javascript.js?261224";
 
 {
 	document.head.querySelectorAll("link").forEach((el) => {
@@ -14,7 +14,7 @@ import "./highlight/cm/javascript.js?261214";
 	
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./Jamaker.css?261214", import.meta.url).href;
+	link.href = new URL("./Jamaker.css?261224", import.meta.url).href;
 	document.head.append(link);
 }
 
@@ -839,6 +839,12 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 					hold.refreshStyle();
 					return;
 				}
+				
+				if (input = e.target.closest("textarea[name=comment]")) {
+					hold.style.comment = input.value;
+					hold.refreshStyle();
+					return;
+				}
 			});
 			styleEditor.addEventListener("change", (e) => {
 				let input = e.target.closest("select[name=followStyle]");
@@ -952,17 +958,13 @@ SmiEditor.prototype.setStyle = function(style) {
 	area.querySelector("select[name=followStyle]").value = style.follow;
 	area.querySelector("input[name=Fontsize]").value = style.Fontsize;
 	area.querySelector("input[name=Bold]    ").checked = style.Bold;
-	{ const input = area.querySelector("input[name=SecondaryColour]"); const value = (input.value = input.nextSibling.value = style.SecondaryColour).toUpperCase(); input.nextSibling.nextSibling.value = `&H${value.substring(5,7)}${value.substring(3,5)}${value.substring(1,3)}&` }
-	{ const input = area.querySelector("input[name=OutlineColour]"  ); const value = (input.value = input.nextSibling.value = style.OutlineColour  ).toUpperCase(); input.nextSibling.nextSibling.value = `&H${value.substring(5,7)}${value.substring(3,5)}${value.substring(1,3)}&` }
-	{ const input = area.querySelector("input[name=BackColour]"     ); const value = (input.value = input.nextSibling.value = style.BackColour     ).toUpperCase(); input.nextSibling.nextSibling.value = `&H${value.substring(5,7)}${value.substring(3,5)}${value.substring(1,3)}&` }
-	area.querySelector("input[name=PrimaryOpacity]  ").value = style.PrimaryOpacity  ;
-	area.querySelector("input[name=PrimaryOpacity]  ").title = style.PrimaryOpacity  ;
-	area.querySelector("input[name=SecondaryOpacity]").value = style.SecondaryOpacity;
-	area.querySelector("input[name=SecondaryOpacity]").title = style.SecondaryOpacity;
-	area.querySelector("input[name=OutlineOpacity]  ").value = style.OutlineOpacity  ;
-	area.querySelector("input[name=OutlineOpacity]  ").title = style.OutlineOpacity  ;
-	area.querySelector("input[name=BackOpacity]     ").value = style.BackOpacity     ;
-	area.querySelector("input[name=BackOpacity]     ").title = style.BackOpacity     ;
+	{ const input = area.querySelector("input[name=SecondaryColour] "); const value = (input.value = input.nextSibling.value = style.SecondaryColour).toUpperCase(); input.nextSibling.nextSibling.value = `&H${value.substring(5,7)}${value.substring(3,5)}${value.substring(1,3)}&` }
+	{ const input = area.querySelector("input[name=OutlineColour]   "); const value = (input.value = input.nextSibling.value = style.OutlineColour  ).toUpperCase(); input.nextSibling.nextSibling.value = `&H${value.substring(5,7)}${value.substring(3,5)}${value.substring(1,3)}&` }
+	{ const input = area.querySelector("input[name=BackColour]      "); const value = (input.value = input.nextSibling.value = style.BackColour     ).toUpperCase(); input.nextSibling.nextSibling.value = `&H${value.substring(5,7)}${value.substring(3,5)}${value.substring(1,3)}&` }
+	{ const input = area.querySelector("input[name=PrimaryOpacity]  "); input.value = input.title = style.PrimaryOpacity  ; }
+	{ const input = area.querySelector("input[name=SecondaryOpacity]"); input.value = input.title = style.SecondaryOpacity; }
+	{ const input = area.querySelector("input[name=OutlineOpacity]  "); input.value = input.title = style.OutlineOpacity  ; }
+	{ const input = area.querySelector("input[name=BackOpacity]     "); input.value = input.title = style.BackOpacity     ; }
 	area.querySelector("input[name=ScaleX]     ").value   = style.ScaleX ;
 	area.querySelector("input[name=ScaleY]     ").value   = style.ScaleY ;
 	area.querySelector("input[name=Spacing]    ").value   = style.Spacing;
@@ -974,6 +976,9 @@ SmiEditor.prototype.setStyle = function(style) {
 	area.querySelector("input[name=MarginL]").value = style.MarginL;
 	area.querySelector("input[name=MarginR]").value = style.MarginR;
 	area.querySelector("input[name=MarginV]").value = style.MarginV;
+	if (style.comment) {
+		area.querySelector("textarea[name=comment]").value = style.comment;
+	}
 	
 	area.querySelector("fieldset.hold-style-ass").querySelectorAll("input").forEach((input) => {
 		if (input.name == "output") return;
@@ -3005,7 +3010,7 @@ window.setHighlights = function(list) {
 }
 
 window.openSetting = function() {
-	SmiEditor.settingWindow = window.open("setting.html?261214", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
+	SmiEditor.settingWindow = window.open("setting.html?261224", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
 	binder.moveWindow("setting"
 			, (setting.window.x < setting.player.window.x && setting.window.width < 880)
 			  ? (setting.window.x + (40 * DPI))
@@ -5260,7 +5265,7 @@ SmiEditor.Addon = {
 				,	url: url
 				,	values: values
 			}
-			this.windows.addon = window.open("addon/ExtSubmit.html?261214", "addon", "scrollbars=no,location=no,width=1,height=1");
+			this.windows.addon = window.open("addon/ExtSubmit.html?261224", "addon", "scrollbars=no,location=no,width=1,height=1");
 			setTimeout(() => {
 				SmiEditor.Addon.moveWindowToSetting("addon");
 			}, 1);
