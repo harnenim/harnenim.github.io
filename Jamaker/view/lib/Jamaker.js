@@ -1,9 +1,9 @@
-﻿import "./MenuStrip.js?261224";
-import "./Subtitle.Converter.js?261224";
-import "./AutoCompleteCodeMirror.js?261224";
-import "./SmiEditor.js?261224";
-import "./AssEditor.js?261224";
-import "./highlight/cm/javascript.js?261224";
+﻿import "./MenuStrip.js?261229";
+import "./Subtitle.Converter.js?261229";
+import "./AutoCompleteCodeMirror.js?261229";
+import "./SmiEditor.js?261229";
+import "./AssEditor.js?261229";
+import "./highlight/cm/javascript.js?261229";
 
 {
 	document.head.querySelectorAll("link").forEach((el) => {
@@ -14,7 +14,7 @@ import "./highlight/cm/javascript.js?261224";
 	
 	const link = document.createElement("link");
 	link.rel = "stylesheet";
-	link.href = new URL("./Jamaker.css?261224", import.meta.url).href;
+	link.href = new URL("./Jamaker.css?261229", import.meta.url).href;
 	document.head.append(link);
 }
 
@@ -479,6 +479,8 @@ Tab.prototype.addAutomation = function(item) {
 			info의 값은 다음과 같습니다.
 			{	x: 문자열의 좌측 좌표
 			,	y: 문자열의 상단 좌표
+			,	width : 문자열의 좌우 크기
+			,	height: 문자열의 상하 크기
 			,	ks: [k/kf로 구분한 조각에 대한 배열]
 			};
 			ks 배열에 들어가는 객체의 값은 다음과 같습니다.
@@ -871,6 +873,11 @@ Tab.prototype.addHold = function(info, isMain=false, asActive=true) {
 				input = e.target.closest("input[name=output]");
 				if (input) {
 					hold.style.output = input.value;
+					return;
+				}
+				
+				// ASS 변환 주석은 자체 스타일 자동 전환 예외
+				if (e.target.closest("textarea[name=comment]")) {
 					return;
 				}
 				
@@ -3011,7 +3018,7 @@ window.setHighlights = function(list) {
 }
 
 window.openSetting = function() {
-	SmiEditor.settingWindow = window.open("setting.html?261224", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
+	SmiEditor.settingWindow = window.open("setting.html?261229", "setting", "scrollbars=no,location=no,resizable=no,width=1,height=1");
 	binder.moveWindow("setting"
 			, (setting.window.x < setting.player.window.x && setting.window.width < 880)
 			  ? (setting.window.x + (40 * DPI))
@@ -5266,7 +5273,7 @@ SmiEditor.Addon = {
 				,	url: url
 				,	values: values
 			}
-			this.windows.addon = window.open("addon/ExtSubmit.html?261224", "addon", "scrollbars=no,location=no,width=1,height=1");
+			this.windows.addon = window.open("addon/ExtSubmit.html?261229", "addon", "scrollbars=no,location=no,width=1,height=1");
 			setTimeout(() => {
 				SmiEditor.Addon.moveWindowToSetting("addon");
 			}, 1);

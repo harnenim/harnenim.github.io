@@ -1,5 +1,5 @@
-﻿import "./SubtitleObject.js?261224";
-import "./polygon-clipping.umd.min.js?261224";
+﻿import "./SubtitleObject.js?261229";
+import "./polygon-clipping.umd.min.js?261229";
 
 window.Combine = {
 	css: 'font-family: 맑은 고딕;'
@@ -911,8 +911,13 @@ SmiFile.textToHolds = (text) => {
 			if (footer.length > 1) {
 				const commentEnd = footer[1].indexOf("\n-->");
 				if (commentEnd > 0) {
-					holds[0].style = SmiFile.parseStyle(footer[1].substring(0, commentEnd).trim());
-					holds[0].style.follow = "";
+					const style = SmiFile.parseStyle(footer[1].substring(0, commentEnd));
+					if (style.isDefault) {
+						delete style.isDefault;
+						style.follow = "setting";
+					}
+					holds[0].style = style;
+					
 					footer = footer[0] + footer[1].substring(commentEnd + 4); // 뒤에 추가로 주석 남아있을 수 있음
 				} else {
 					footer = footer[0]; // 닫는 태그 없으면 군더더기로 간주해 제거
@@ -1087,7 +1092,7 @@ SmiFile.holdsToParts = (origHolds, withNormalize=true, withCombine=true, withCom
 	if (withComment > 0) {
 		// 메인 홀드 스타일 저장
 		const hold = origHolds[0];
-		if (!hold.style.follow) {
+		if (!hold.style.follow || hold.style.comment) {
 			const style = SmiFile.toSaveStyle(hold.style, true);
 			if (style) {
 				main.footer += `\n<!-- Style\n${style}\n-->`;
@@ -4493,13 +4498,34 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 		Subtitle.div.style.whiteSpace = "pre";
 		document.body.append(Subtitle.div);
 	}
+	
+	// 폰트가 스크립트 맨 앞에서 지정된 경우
+	let fs = style.Fontsize;
+	let fn = style.Fontname;
+	if (text.startsWith("{")) {
+		const end = text.indexOf("}");
+		if (end > 0) {
+			const tags = text.substring(1, end).split("\\");
+			tags.forEach((tag) => {
+				if (tag.startsWith("fs")) {
+					let v = tag.substring(2);
+					if (isFinite(v)) {
+						fs = v;
+					}
+				} else if (tag.startsWith("fn")) {
+					fn = tag.substring(2);
+				}
+			});
+		}
+	}
+	
 	const div = Subtitle.div;
-	div.style.fontFamily = style.Fontname;
+	div.style.fontFamily = fn;
 	div.style.fontWeight = style.Bold ? "bold" : "";
-	div.style.fontSize = `${ style.Fontsize * Subtitle.getFontRatio(style.Fontname) / (25.5 * 1.001) * 19.2 }px`;
+	div.style.fontSize = `${ fs * Subtitle.getFontRatio(fn) / (25.5 * 1.001) * 19.2 }px`;
 	div.innerHTML = html;
 	
-	if (style.Fontname == "Meiryo") {
+	if (fn == "Meiryo") {
 		// 예외처리 필요
 		div.childNodes.forEach((line) => {
 			line.childNodes.forEach((span) => {
@@ -4530,15 +4556,16 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 	}
 	
 	const ks = [];
+	const width = div.offsetWidth;
 	let height = 0;
 	div.childNodes.forEach((line) => {
 		let left = 0;
 		switch (an % 3) {
 			case 2: // 가운데
-				left = (div.offsetWidth - line.offsetWidth) / 2;
+				left = (width - line.offsetWidth) / 2;
 				break;
 			case 0: // 오른쪽
-				left = (div.offsetWidth - line.offsetWidth);
+				left = (width - line.offsetWidth);
 				break;
 		}
 		let last = {time: 0};
@@ -4555,16 +4582,16 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 				,	width: span.offsetWidth
 			});
 		});
-		height += (line.innerText ? 1 : 0.5) * style.Fontsize;
+		height += (line.innerText ? 1 : 0.5) * style.Fontsize; // ASS 렌더링 시 공백줄은 절반 높이
 	});
 	
 	{	// \an7 기준으로 재계산
 		switch (an % 3) {
 			case 2: // 가운데
-				pos.x -= div.offsetWidth / 2;
+				pos.x -= width / 2;
 				break;
 			case 0: // 오른쪽
-				pos.x -= div.offsetWidth;
+				pos.x -= width;
 				break;
 		}
 		switch (Math.floor((an - 1) / 3)) {
@@ -4577,7 +4604,15 @@ AssEvent.parseKaraoke = function(text, style, playResX=1920, playResY=1080) {
 		}
 	}
 	
-	return { x: pos.x, y: pos.y, fad: fad, t: t, ks: ks };
+	return {
+			x: pos.x
+		,	y: pos.y
+		,	width: width
+		,	height: height
+		,	fad: fad
+		,	t: t
+		,	ks: ks
+	};
 }
 function toClip(poss) {
 	const values = ["m", poss[0][0].toFixed(1), poss[0][1].toFixed(1), "l"];
@@ -5204,12 +5239,12 @@ AssFile.prototype.gradation = function() {
 		Color.v = ${Color.v.toString()};
 		Color.c = ${Color.c.toString()};
 		Color.hex = ${Color.hex.toString()};
-		AssEvent = function(start, end, style, text, layer=0) {
+		AssEvent = function(start, end, style, text, layer=0) {` /* 현재 이 레이어는 쓰이지 않음 */ + `
 			this.start = start;
 			this.end   = end  ;
-			this.style = style;
-			this.text  = text ;
-			this.layer = layer;
+			this.Style = style;
+			this.Text  = text ;
+			this.Layer = layer;
 		};
 		(${workerCode.toString()})()`
 	], { type: "application/javascript" })));
@@ -5299,7 +5334,7 @@ AssFile.prototype.automation = async function(styleName, script) {
 					origin.Effect = "jmk";
 					
 				} else {
-					events.push(event = new AssEvent(ge.start, ge.end, ge.style, ge.text));
+					events.push(event = new AssEvent(ge.start, ge.end, (ge.Style ? ge.Style : origin.Style), ge.Text));
 					
 					if ((event.Text.indexOf("\\pos(") > 0)
 					 || (event.Text.indexOf("\\move(") > 0)
@@ -5323,6 +5358,7 @@ AssFile.prototype.automation = async function(styleName, script) {
 					}
 				}
 				
+				// \fad, \t 태그 시분할
 				if (info.fad) {
 					if (event.start == origin.start) {
 						if (event.end == origin.end) {
@@ -5349,4 +5385,10 @@ AssFile.prototype.automation = async function(styleName, script) {
 		alert(`ASS 자동화 스크립트(${styleName})에 문제가 있습니다.\n\n${e}`);
 		console.log(e);
 	}
+}
+
+// TODO: \blur를 \bord 여러 개 겹쳐서 재구현하는 로직 개발 검토
+// \blur 렌더링에 플레이어 창 크기 의존성 존재
+AssFile.prototype.blurToBord = function() {
+	
 }
